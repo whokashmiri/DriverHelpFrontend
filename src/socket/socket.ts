@@ -388,12 +388,32 @@ export interface DriverShiftUpdate {
   isWorking: boolean;
   startedAt: string | null;
   endedAt: string | null;
+  endReason?: "manual" | "midnight" | null;
+}
+
+/*
+ * DRIVER:
+ * Own shift changed on the server
+ * (e.g. auto-closed at midnight).
+ */
+export function onMyShiftUpdate(
+  callback: (update: DriverShiftUpdate) => void,
+) {
+  const instance = createSocket();
+
+  instance.on("shift:update", callback);
+
+  return () => {
+    instance.off("shift:update", callback);
+  };
 }
 
 export interface DriverOrderUpdate {
   driverId: string;
   orderId: string;
   status: "picked_up" | "delivered" | "cancelled";
+  pickupTime?: string | null;
+  deliveryTime?: string | null;
 }
 
 export function onDriverShiftUpdate(
