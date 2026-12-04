@@ -1,5 +1,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AppState } from "react-native";
+
+import { onMyShiftUpdate, onSocketConnect } from "../socket/socket";
 
 import {
   endShift as endShiftApi,
@@ -47,10 +50,10 @@ export function useShift(locale: "ar" | "en" = "ar") {
   /*
    * LOAD / REFRESH ACTIVE SHIFT
    */
-  const loadActiveShift = useCallback(async () => {
+  const loadActiveShift = useCallback(async (silent = false) => {
     const version = ++requestVersionRef.current;
 
-    if (mountedRef.current) {
+    if (mountedRef.current && !silent) {
       setLoadStatus("loading");
       setError(null);
     }
@@ -85,7 +88,9 @@ export function useShift(locale: "ar" | "en" = "ar") {
          * Keep previous shift data and avoid
          * triggering a background tracking stop.
          */
-        setLoadStatus("error");
+        if (!silent) {
+          setLoadStatus("error");
+        }
       }
 
       throw err;
@@ -109,6 +114,60 @@ export function useShift(locale: "ar" | "en" = "ar") {
     return () => {
       mountedRef.current = false;
       ++requestVersionRef.current;
+    };
+  }, [loadActiveShift]);
+
+  /*
+   * SERVER-SIDE SHIFT CHANGES
+   *
+   * The backend closes every shift at Riyadh midnight
+   * (or right after the last overnight order is finished).
+   * Reflect that instantly, and resync when the app
+   * comes back to the foreground in case the event was
+   * missed while the socket was paused.
+   */
+  useEffect(() => {
+    const removeShiftListener = onMyShiftUpdate((update) => {
+      if (!mountedRef.current || operationRef.current) {
+        return;
+      }
+
+      if (!update.isWorking) {
+        ++requestVersionRef.current;
+
+        setActiveShift((current) =>
+          current &&
+          (current._id ?? current.id) === update.shiftId
+            ? null
+            : current,
+        );
+        setLoadStatus("ready");
+        return;
+      }
+
+      void loadActiveShift(true).catch(() => undefined);
+    });
+
+    const removeConnectListener = onSocketConnect(() => {
+      if (mountedRef.current && !operationRef.current) {
+        void loadActiveShift(true).catch(() => undefined);
+      }
+    });
+
+    const appStateListener = AppState.addEventListener("change", (state) => {
+      if (
+        state === "active" &&
+        mountedRef.current &&
+        !operationRef.current
+      ) {
+        void loadActiveShift(true).catch(() => undefined);
+      }
+    });
+
+    return () => {
+      removeShiftListener();
+      removeConnectListener();
+      appStateListener.remove();
     };
   }, [loadActiveShift]);
 
@@ -262,6 +321,6 @@ export function useShift(locale: "ar" | "en" = "ar") {
 
     startShift: start,
     endShift: end,
-    refresh: loadActiveShift,
+    refresh: () => loadActiveShift(),
   };
 }
