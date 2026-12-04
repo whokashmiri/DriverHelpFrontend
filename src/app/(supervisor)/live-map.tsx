@@ -515,9 +515,22 @@ useFocusEffect(
   const validLocations = useMemo(() => {
     return locations
       .map((item) => {
-        const latitude = Number(item.latitude);
+        // Number(null) / Number("") === 0, which would put a driver
+        // with no GPS fix at (0, 0) and drag the "fit all" bounds
+        // across the globe. Treat missing values as invalid.
+        const latitude =
+          item.latitude === null ||
+          item.latitude === undefined ||
+          (item.latitude as unknown) === ""
+            ? NaN
+            : Number(item.latitude);
 
-        const longitude = Number(item.longitude);
+        const longitude =
+          item.longitude === null ||
+          item.longitude === undefined ||
+          (item.longitude as unknown) === ""
+            ? NaN
+            : Number(item.longitude);
 
         return {
           ...item,
@@ -533,7 +546,9 @@ useFocusEffect(
           item.latitude >= -90 &&
           item.latitude <= 90 &&
           item.longitude >= -180 &&
-          item.longitude <= 180,
+          item.longitude <= 180 &&
+          // (0, 0) is never a real driver position here.
+          !(item.latitude === 0 && item.longitude === 0),
       );
   }, [locations]);
 
@@ -556,33 +571,68 @@ useFocusEffect(
  const fitAllDrivers = useCallback(() => {
   if (!cameraRef.current || validLocations.length === 0) return;
 
-  if (validLocations.length === 1) {
-    const location = validLocations[0];
-    cameraRef.current.easeTo?.({
-      center: [location.longitude, location.latitude],
-      zoom: 14,
-      duration: 600,
-    });
-    return;
-  }
+  // Offline drivers keep their last known GPS point, which can be hours
+  // old and in another city. Including them drags the view away from the
+  // drivers who are actually on the road, so prefer active drivers.
+  const currentTime = Date.now();
+  const activeLocations = validLocations.filter((location) => {
+    const driverId = getDriverId(location);
+    return (
+      !!driverId &&
+      isLocationFresh(location.recordedAt, currentTime) &&
+      getDriverWorkingStatus(driverId, getDriver(location), liveWorkingStatus)
+    );
+  });
+  const freshLocations = validLocations.filter((location) =>
+    isLocationFresh(location.recordedAt, currentTime),
+  );
+  const fitLocations =
+    activeLocations.length > 0
+      ? activeLocations
+      : freshLocations.length > 0
+        ? freshLocations
+        : validLocations;
 
   let west = Infinity, east = -Infinity, south = Infinity, north = -Infinity;
-  for (const location of validLocations) {
+  for (const location of fitLocations) {
     west = Math.min(west, location.longitude);
     east = Math.max(east, location.longitude);
     south = Math.min(south, location.latitude);
     north = Math.max(north, location.latitude);
   }
 
+  console.log("[LiveMap] Fit bounds:", {
+    total: validLocations.length,
+    active: activeLocations.length,
+    fresh: freshLocations.length,
+    used: fitLocations.length,
+    bounds: [west, south, east, north],
+    points: fitLocations.map((l) => [getDriverId(l), l.longitude, l.latitude]),
+  });
+
+  // One driver, or all drivers at (almost) the same spot:
+  // fitBounds on a zero-size box is unreliable, so just center on them.
+  if (east - west < 0.0005 && north - south < 0.0005) {
+    cameraRef.current.easeTo?.({
+      center: [(west + east) / 2, (south + north) / 2],
+      zoom: 14,
+      duration: 600,
+    });
+    return;
+  }
+
   // MapLibre CameraRef.fitBounds expects [west, south, east, north].
+  // Default easing is "fly", which arcs far out mid-animation and looks
+  // like the map is moving away from the drivers — use a plain ease.
   cameraRef.current.fitBounds?.(
     [west, south, east, north],
     {
       padding: { top: 100, right: 110, bottom: 150, left: 110 },
       duration: 700,
+      easing: "ease",
     },
   );
- }, [validLocations]);
+ }, [validLocations, liveWorkingStatus]);
 
 useEffect(() => {
   if (

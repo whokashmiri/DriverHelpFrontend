@@ -33,6 +33,7 @@ import {
 import { getMyDrivers } from "../../api/driverApi";
 
 import { getErrorMessage } from "../../utils";
+import { useSupervisorLiveRefresh } from "../../hooks/useSupervisorLiveRefresh";
 
 import type { Order, SupervisorOrderStatusFilter } from "../../types/order";
 
@@ -258,6 +259,14 @@ export default function SupervisorOrdersScreen() {
   useEffect(() => {
     void loadHistory();
   }, [loadHistory]);
+
+  useSupervisorLiveRefresh(
+    () => {
+      void loadActiveOrders();
+      void loadHistory();
+    },
+    { shifts: false },
+  );
 
   return (
     <AppScreen>

@@ -140,6 +140,18 @@ function formatDuration(seconds: number | null | undefined) {
   return `${hours}h ${minutes}m`;
 }
 
+const DASHBOARD_POLL_MS = 30 * 1000;
+
+const RIYADH_OFFSET_MS = 3 * 60 * 60 * 1000;
+
+function riyadhDayKey(ms: number) {
+  return new Date(ms + RIYADH_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function riyadhMonthKey(ms: number) {
+  return new Date(ms + RIYADH_OFFSET_MS).toISOString().slice(0, 7);
+}
+
 export default function SupervisorHomeScreen() {
   const { t } = useTranslation();
 
@@ -161,6 +173,10 @@ export default function SupervisorHomeScreen() {
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
+
+  // Orders already counted optimistically (avoid double counting
+  // if the same event arrives twice).
+  const countedDeliveriesRef = useRef<Set<string>>(new Set());
 
   const loadData = useCallback(async () => {
     try {
@@ -194,14 +210,6 @@ export default function SupervisorHomeScreen() {
     }, [loadData]),
   );
 
-  /*
-   * LIVE UPDATES (same socket as the Live Map).
-   *
-   * - Shift start/end flips "Working" instantly,
-   *   then a debounced refetch syncs totals/times.
-   * - Order changes refetch delivered counts.
-   * - A GPS update means the driver is working.
-   */
   useFocusEffect(
     useCallback(() => {
       let focused = true;
@@ -257,10 +265,53 @@ export default function SupervisorHomeScreen() {
       const removeOrder = onDriverOrderUpdate((update) => {
         if (!focused || !update.driverId) return;
 
+        // Bump the delivered counters instantly; the refetch below
+        // then reconciles with the server's numbers.
+        if (
+          update.status === "delivered" &&
+          !countedDeliveriesRef.current.has(update.orderId)
+        ) {
+          countedDeliveriesRef.current.add(update.orderId);
+
+          const deliveredAt = update.deliveryTime
+            ? new Date(update.deliveryTime).getTime()
+            : Date.now();
+          const nowMs = Date.now();
+
+          const isToday = riyadhDayKey(deliveredAt) === riyadhDayKey(nowMs);
+          const isThisMonth =
+            riyadhMonthKey(deliveredAt) === riyadhMonthKey(nowMs);
+
+          if (isToday || isThisMonth) {
+            setDashboardDrivers((current) =>
+              current.map((item) =>
+                item.driver._id !== update.driverId
+                  ? item
+                  : {
+                      ...item,
+                      orders: {
+                        ...item.orders,
+                        deliveredToday:
+                          item.orders.deliveredToday + (isToday ? 1 : 0),
+                        deliveredThisMonth:
+                          item.orders.deliveredThisMonth +
+                          (isThisMonth ? 1 : 0),
+                      },
+                    },
+              ),
+            );
+          }
+        }
+
         if (update.status !== "picked_up") {
-          scheduleRefresh();
+          scheduleRefresh(300);
         }
       });
+
+      // Fallback in case the socket silently misses events.
+      const pollTimer = setInterval(() => {
+        if (focused) void loadData();
+      }, DASHBOARD_POLL_MS);
 
       const removeLocation = onDriverLocationUpdate((update) => {
         if (!focused || !update.driverId || !update.isWorking) return;
@@ -286,6 +337,8 @@ export default function SupervisorHomeScreen() {
           clearTimeout(refreshTimerRef.current);
           refreshTimerRef.current = null;
         }
+
+        clearInterval(pollTimer);
 
         removeShift();
         removeOrder();
@@ -603,11 +656,16 @@ function DriverRow({ driver }: { driver: DashboardDriverRow }) {
         </View>
 
         {!isSupervisor && (
-          <View style={styles.driverInfo}>
+          <View style={styles.driverInfoCount}>
             <DriverMetric
               label={t("supervisor.deliveredToday", "Today")}
               value={String(driver.orders.deliveredToday)}
             />
+
+            <DriverMetric
+            label={t("supervisor.deliveredMonth", "Month")}
+            value={String(driver.orders.deliveredThisMonth)}
+          />
           </View>
         )}
 
@@ -645,10 +703,7 @@ function DriverRow({ driver }: { driver: DashboardDriverRow }) {
         <View style={styles.driverMetrics}>
         
 
-          <DriverMetric
-            label={t("supervisor.deliveredMonth", "Month")}
-            value={String(driver.orders.deliveredThisMonth)}
-          />
+          
 
           <DriverMetric
             label={t("supervisor.firstShift", "Start")}
@@ -1054,13 +1109,23 @@ const styles = StyleSheet.create({
   },
 
   driverInfo: {
+    flex: 0,
+    // backgroundColor:"red",
+
+    minWidth: 0,
+
+    paddingRight: 20,
+  },
+
+   driverInfoCount: {
+    // backgroundColor:"green",
     flex: 1,
+    flexDirection:"row",
 
     minWidth: 0,
 
     paddingRight: 6,
   },
-
   driverName: {
     fontSize: 10,
 

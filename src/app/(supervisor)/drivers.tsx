@@ -30,6 +30,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import type { Driver, VehicleType } from "../../types/driver";
 
 import { getActiveShift } from "../../api/shiftApi";
+import { useSupervisorLiveRefresh } from "../../hooks/useSupervisorLiveRefresh";
 import { getErrorMessage } from "../../utils";
 
 import { useAuth } from "../../hooks/useAuth";
@@ -162,6 +163,10 @@ export default function DriversScreen() {
       void loadDrivers();
     }, [loadDrivers]),
   );
+
+  // Real-time: driver started / ended a shift, or an order changed.
+  useSupervisorLiveRefresh(loadDrivers);
+
   /*
    * PROFILE PICTURE
    */
