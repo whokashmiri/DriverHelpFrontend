@@ -56,6 +56,7 @@ import type {
 } from "../../types/driver";
 import type { Order } from "../../types/order";
 import { getErrorMessage } from "../../utils";
+import { useSupervisorLiveRefresh } from "../../hooks/useSupervisorLiveRefresh";
 
 // Saudi plate conversion: the supported Latin symbols correspond to Saudi plate letters.
 // Preserve the six-character value in canonical Latin form in MongoDB.
@@ -260,13 +261,13 @@ export default function DriverDetailsScreen() {
     user?.canDeliverOrders === true &&
     driverId === user.id;
 
-  const loadDriver = useCallback(async () => {
+  const loadDriver = useCallback(async (silent = false) => {
     if (!driverId || !user) {
       return;
     }
 
     try {
-      setIsLoading(true);
+      if (!silent) setIsLoading(true);
       setError(null);
 
       const isSelf =
@@ -381,6 +382,15 @@ export default function DriverDetailsScreen() {
   useEffect(() => {
     void loadOrderHistory();
   }, [loadOrderHistory]);
+
+  // Real-time: this driver started / ended a shift or an order changed.
+  useSupervisorLiveRefresh(
+    () => {
+      void loadDriver(true);
+      void loadOrderHistory();
+    },
+    { driverId: driverId ?? null },
+  );
 
   const applyHistoryDateFilter = useCallback(
     (filter: HistoryDateFilter) => {
