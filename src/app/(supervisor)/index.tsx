@@ -308,7 +308,6 @@ export default function SupervisorHomeScreen() {
         }
       });
 
-      // Fallback in case the socket silently misses events.
       const pollTimer = setInterval(() => {
         if (focused) void loadData();
       }, DASHBOARD_POLL_MS);
@@ -321,7 +320,6 @@ export default function SupervisorHomeScreen() {
         }
       });
 
-      // Resync after (re)connecting; events may have been missed.
       const removeConnect = onSocketConnect(() => {
         if (focused) scheduleRefresh(0);
       });
