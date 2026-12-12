@@ -8,11 +8,8 @@ import { useLanguage } from "../context/LanguageContext";
 
 export default function TermsScreen() {
   const { t } = useTranslation();
-
   const { language } = useLanguage();
-
   const isArabic = language === "ar";
-
   const textAlign = isArabic ? "right" : "left";
 
   return (
@@ -111,71 +108,56 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 720,
     alignSelf: "center",
-
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 32,
   },
-
   backButton: {
     alignSelf: "flex-start",
-
     paddingVertical: 4,
     paddingHorizontal: 2,
-
     marginBottom: 10,
   },
 
   backText: {
     fontSize: 12,
     fontWeight: "700",
-
     color: "#2C666E",
   },
 
   title: {
     fontSize: 20,
     fontWeight: "800",
-
     color: "#07393C",
   },
 
   updated: {
     marginTop: 3,
     marginBottom: 14,
-
     fontSize: 10,
-
     color: "#667577",
   },
 
   section: {
     paddingHorizontal: 12,
     paddingVertical: 10,
-
     marginBottom: 8,
-
     borderRadius: 12,
-
     borderWidth: 1,
     borderColor: "#CAD4D4",
-
     backgroundColor: "#FFFFFF",
   },
 
   sectionTitle: {
     marginBottom: 4,
-
     fontSize: 12,
     fontWeight: "800",
-
     color: "#07393C",
   },
 
   body: {
     fontSize: 11,
     lineHeight: 17,
-
     color: "#4B5563",
   },
 });
