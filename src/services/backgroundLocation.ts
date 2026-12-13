@@ -265,8 +265,6 @@ if (!response.ok) {
   break;
 }
 
-
-    
         const result = await response.json().catch(
           () => null,
         );
@@ -349,14 +347,7 @@ TaskManager.defineTask<BackgroundLocationTaskData>(
   },
 );
 
-/*
- * SILENT PUSH: "location_request"
- *
- * The backend sends a data-only push when this driver's
- * location is stale during an active shift (e.g. Android
- * killed the tracking service). Expo wakes the app in the
- * background, we read GPS once and POST it.
- */
+
 export const LOCATION_REQUEST_TASK =
   "TOSH_LOCATION_REQUEST_TASK";
 
@@ -430,20 +421,6 @@ void Notifications.registerTaskAsync(LOCATION_REQUEST_TASK).catch(
   },
 );
 
-/*
- * PERMISSION HELPERS
- *
- * On Android, request*PermissionsAsync() launches a
- * system activity even when the permission is already
- * granted. That pauses our activity, so AppState
- * reports "background" and then "active" again.
- *
- * Calling request on every foreground event therefore
- * creates an endless background/foreground loop.
- * Tracking code therefore only checks permissions.
- * Prompts come from requestAlwaysLocationPermission(),
- * which runs only after the driver accepts an alert.
- */
 let permissionPromptDepth = 0;
 
 export function isLocationPermissionPromptActive(): boolean {
@@ -551,13 +528,6 @@ export async function startBackgroundLocationTracking():
     );
   }
 
-  /*
-   * A service started by an older app version (or before
-   * a JS reload) may still use old options. Restart it once
-   * per session so the current options apply. This only
-   * runs from the foreground, where Android allows
-   * starting a location foreground service.
-   */
   if (alreadyStarted) {
     await Location.stopLocationUpdatesAsync(
       BACKGROUND_LOCATION_TASK,
@@ -574,12 +544,6 @@ export async function startBackgroundLocationTracking():
     {
       accuracy: Location.Accuracy.High,
 
-      /*
-       * distanceInterval must be 0: with a distance
-       * filter Android delivers nothing while the
-       * driver is stationary (e.g. waiting at a
-       * pickup), and the supervisor map goes stale.
-       */
       timeInterval: 5000,
       distanceInterval: 0,
 
@@ -616,9 +580,6 @@ export async function startBackgroundLocationTracking():
 
 /*
  * STOP BACKGROUND TRACKING
- *
- * Called after the backend confirms
- * the driver's shift ended.
  */
 export async function stopBackgroundLocationTracking():
   Promise<void> {

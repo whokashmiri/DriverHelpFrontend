@@ -103,10 +103,6 @@ export function useShift(locale: "ar" | "en" = "ar") {
   useEffect(() => {
     mountedRef.current = true;
 
-    /*
-     * loadActiveShift can reject, so handle it
-     * here to avoid an unhandled rejection.
-     */
     void loadActiveShift().catch((err) => {
       console.warn("[Shift] Initialization failed:", err);
     });
@@ -117,15 +113,6 @@ export function useShift(locale: "ar" | "en" = "ar") {
     };
   }, [loadActiveShift]);
 
-  /*
-   * SERVER-SIDE SHIFT CHANGES
-   *
-   * The backend closes every shift at Riyadh midnight
-   * (or right after the last overnight order is finished).
-   * Reflect that instantly, and resync when the app
-   * comes back to the foreground in case the event was
-   * missed while the socket was paused.
-   */
   useEffect(() => {
     const removeShiftListener = onMyShiftUpdate((update) => {
       if (!mountedRef.current || operationRef.current) {

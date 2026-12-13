@@ -43,18 +43,6 @@ export async function getSupervisorDashboardStats() {
     );
   return response.data;
 }
-
-/**
- * Get per-driver dashboard stats.
- *
- * Returns for every managed driver:
- * - delivered today
- * - delivered this month
- * - first shift start today
- * - last shift finish today
- * - total worked time today
- * - working now
- */
 export async function getSupervisorDriversDashboard() {
   const response =
     await api.get<SupervisorDriversDashboardResponse>(

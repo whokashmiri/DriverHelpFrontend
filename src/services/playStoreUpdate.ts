@@ -1,18 +1,10 @@
 //services/playStoreUpdate.ts
-//
-// Google Play In-App Updates: asks the Play Store on the device whether a
-// newer versionCode of this app is published. Works only for installs that
-// came from Google Play (including internal / closed testing tracks).
-
 import { Platform } from "react-native";
 
 type InAppUpdatesModule = typeof import("expo-in-app-updates");
 
 let cachedModule: InAppUpdatesModule | null | undefined;
 
-// The native module is missing in Expo Go and in builds made before this
-// dependency was added, and importing it there throws. Load it lazily so
-// those builds keep working (they still have the backend version gate).
 function getModule(): InAppUpdatesModule | null {
   if (cachedModule !== undefined) {
     return cachedModule;
@@ -31,11 +23,6 @@ export type PlayStoreUpdate = {
   storeVersionCode: number;
 };
 
-/**
- * Returns the Play Store's version when it is newer than the installed one,
- * or null when the app is up to date or the check cannot be made
- * (not Android, not installed from Play, no network, etc.).
- */
 export async function checkPlayStoreUpdate(): Promise<PlayStoreUpdate | null> {
   if (Platform.OS !== "android") {
     return null;
@@ -67,11 +54,6 @@ export async function checkPlayStoreUpdate(): Promise<PlayStoreUpdate | null> {
   }
 }
 
-/**
- * Starts Google Play's full-screen (immediate) update flow.
- * Returns false when the flow could not be started, so the caller can fall
- * back to opening the Play Store listing.
- */
 export async function startPlayStoreUpdate(): Promise<boolean> {
   if (Platform.OS !== "android") {
     return false;
