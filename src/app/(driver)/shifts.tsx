@@ -11,17 +11,11 @@ import {
 
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-
 import { AppScreen } from "../../components/AppScreen";
-
 import { getMyShifts } from "../../api/shiftApi";
-
 import { useAuth } from "../../hooks/useAuth";
-
 import { useLanguage } from "../../context/LanguageContext";
-
 import type { DriverShift } from "../../types/shift";
-
 import {
   formatDateTime,
   formatDuration,

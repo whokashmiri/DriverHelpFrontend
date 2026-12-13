@@ -12,17 +12,11 @@ import {
 } from "react-native";
 
 import { getMyDrivers } from "../../api/driverApi";
-
 import { router, useFocusEffect } from "expo-router";
-
 import { useTranslation } from "react-i18next";
-
 import { Camera, Map, Marker } from "@maplibre/maplibre-react-native";
-
 import { Bike, Car, PersonStanding, Phone } from "lucide-react-native";
-
 import { AppScreen } from "../../components/AppScreen";
-
 import { getMyDriversLocations } from "../../api/locationApi";
 
 import {
@@ -48,25 +42,19 @@ const COLORS = {
   primary: "#07393C",
   secondary: "#2C666E",
   white: "#FFFFFF",
-
   border: "#CAD4D4",
   muted: "#667577",
-
   error: "#B91C1C",
   errorBackground: "#FDECEC",
-
   success: "#166534",
   successBackground: "#EAF7EE",
-
   // Working, but GPS has not arrived recently.
   warning: "#B45309",
   warningBackground: "#FEF3C7",
 };
 
 const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
-
 const DEFAULT_CENTER: [number, number] = [46.6753, 24.7136];
-
 const DEFAULT_ZOOM = 10;
 const MIN_ZOOM = 2;
 const MAX_ZOOM = 19;
@@ -98,13 +86,10 @@ function formatLocationAge(value: string | null | undefined, now: number) {
 
 export default function LiveMapScreen() {
   const { t } = useTranslation();
-
   const cameraRef = useRef<any>(null);
   const hasInitialFitRef =
   useRef(false);
-
   const { user } = useAuth();
-
   const [locations, setLocations] = useState<DriverLocation[]>([]);
 
   /*
@@ -117,17 +102,13 @@ export default function LiveMapScreen() {
   >({});
 
   const [isLoading, setIsLoading] = useState(true);
-
   const [error, setError] = useState<string | null>(null);
-
   const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
-
   const [mapReady, setMapReady] = useState(false);
   const [now, setNow] = useState(Date.now());
   const loadRequestRef = useRef(0);
-
   const locationsRef = useRef<DriverLocation[]>([]);
-const lastUnknownDriverRefreshRef = useRef(0);
+  const lastUnknownDriverRefreshRef = useRef(0);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30000);
@@ -406,7 +387,6 @@ useFocusEffect(
             }
 
             const previous = current[index];
-
             const previousTime =
               locationTime(previous.recordedAt);
 
@@ -484,11 +464,6 @@ useFocusEffect(
       );
     });
 
-    /*
-     * Fallback refresh in case the socket silently
-     * dropped (network switch, phone asleep) and
-     * live updates were missed.
-     */
     const pollTimer = setInterval(() => {
       if (focused) {
         void loadLocations();
@@ -497,27 +472,17 @@ useFocusEffect(
 
     return () => {
       focused = false;
-
       clearInterval(pollTimer);
-
       removeLocationListener();
       removeShiftListener();
       removeConnectListener();
-
-      // Shared socket: do not disconnect here.
     };
   }, [loadLocations]),
 );
 
-  /*
-   * NORMALIZE GPS COORDINATES
-   */
   const validLocations = useMemo(() => {
     return locations
       .map((item) => {
-        // Number(null) / Number("") === 0, which would put a driver
-        // with no GPS fix at (0, 0) and drag the "fit all" bounds
-        // across the globe. Treat missing values as invalid.
         const latitude =
           item.latitude === null ||
           item.latitude === undefined ||
@@ -570,10 +535,6 @@ useFocusEffect(
 
  const fitAllDrivers = useCallback(() => {
   if (!cameraRef.current || validLocations.length === 0) return;
-
-  // Offline drivers keep their last known GPS point, which can be hours
-  // old and in another city. Including them drags the view away from the
-  // drivers who are actually on the road, so prefer active drivers.
   const currentTime = Date.now();
   const activeLocations = validLocations.filter((location) => {
     const driverId = getDriverId(location);
@@ -610,8 +571,6 @@ useFocusEffect(
     points: fitLocations.map((l) => [getDriverId(l), l.longitude, l.latitude]),
   });
 
-  // One driver, or all drivers at (almost) the same spot:
-  // fitBounds on a zero-size box is unreliable, so just center on them.
   if (east - west < 0.0005 && north - south < 0.0005) {
     cameraRef.current.easeTo?.({
       center: [(west + east) / 2, (south + north) / 2],
@@ -621,9 +580,7 @@ useFocusEffect(
     return;
   }
 
-  // MapLibre CameraRef.fitBounds expects [west, south, east, north].
-  // Default easing is "fly", which arcs far out mid-animation and looks
-  // like the map is moving away from the drivers — use a plain ease.
+
   cameraRef.current.fitBounds?.(
     [west, south, east, north],
     {
@@ -701,7 +658,6 @@ useEffect(() => {
             onPress={() => router.back()}
             style={({ pressed }) => [
               styles.backButton,
-
               pressed && styles.buttonPressed,
             ]}
           >
@@ -720,7 +676,6 @@ useEffect(() => {
 
           <View style={styles.countBadge}>
             <Text style={styles.countValue}>{validLocations.length}</Text>
-
             <Text style={styles.countLabel}>
               {t("supervisor.drivers", "Drivers")}
             </Text>
@@ -747,27 +702,24 @@ useEffect(() => {
               onPress={() => setSelectedDriverId(null)}
             >
             <Camera
-  ref={cameraRef}
-  initialViewState={{
-    center: initialCenter,
-    zoom: DEFAULT_ZOOM,
-  }}
-  minZoom={MIN_ZOOM}
-  maxZoom={MAX_ZOOM}
-/>
+                ref={cameraRef}
+                initialViewState={{
+                  center: initialCenter,
+                  zoom: DEFAULT_ZOOM,
+                }}
+                minZoom={MIN_ZOOM}
+                maxZoom={MAX_ZOOM}
+            />
 
               {validLocations.map((location) => {
                 const driverId = getDriverId(location);
-
                 if (!driverId) {
                   return null;
                 }
 
                 const driver = getDriver(location);
-
                 const selected = selectedDriverId === driverId;
                 const fresh = isLocationFresh(location.recordedAt, now);
-
                 const isWorking = getDriverWorkingStatus(
                   driverId,
                   driver,
@@ -794,11 +746,8 @@ useEffect(() => {
                       <View
                         style={[
                           styles.markerLabel,
-
                           selected && styles.markerLabelSelected,
-
                           !isWorking && styles.markerLabelInactive,
-
                           isWorking && !fresh && styles.markerLabelStale,
                         ]}
                       >
@@ -845,7 +794,6 @@ useEffect(() => {
 
                           
                           </View>
-
                             <VehicleBadge
                               vehicleType={driver?.vehicleType}
                               isWorking={isWorking}
@@ -857,11 +805,8 @@ useEffect(() => {
                       <View
                         style={[
                           styles.markerPointer,
-
                           selected && styles.markerPointerSelected,
-
                           !isWorking && styles.markerPointerInactive,
-
                           isWorking && !fresh && styles.markerPointerStale,
                         ]}
                       />
@@ -885,27 +830,23 @@ useEffect(() => {
 
             {validLocations.length > 0 && (
             <Pressable
-  onPress={() =>
-    fitAllDrivers()
-  }
-  style={({ pressed }) => [
-    styles.fitButton,
-
-    pressed &&
-      styles.buttonPressed,
-  ]}
->
-  <Text
-    style={
-      styles.fitButtonText
-    }
-  >
-    {t(
-      "location.showAll",
-      "Show All",
-    )}
-  </Text>
-</Pressable>
+                onPress={() =>
+                  fitAllDrivers()
+                }
+                style={({ pressed }) => [
+                  styles.fitButton,
+                  pressed &&
+                  styles.buttonPressed,
+                ]}
+              >
+                <Text
+                style={
+                  styles.fitButtonText
+                }
+                >
+                  {t("location.showAll", "Show All",)}
+              </Text>
+          </Pressable>
             )}
 
             {!!error && validLocations.length > 0 && (
@@ -978,9 +919,7 @@ function DriverLocationCard({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-
   const driver = getDriver(location);
-
   const driverId = getDriverId(location);
   const fresh = isLocationFresh(location.recordedAt, now);
 
@@ -1028,14 +967,12 @@ function DriverLocationCard({
         <View
           style={[
             styles.workingBadge,
-
             isWorking && fresh ? styles.workingBadgeActive : styles.workingBadgeInactive,
           ]}
         >
           <View
             style={[
               styles.workingDot,
-
               isWorking && fresh ? styles.workingDotActive : styles.workingDotInactive,
             ]}
           />
@@ -1043,13 +980,12 @@ function DriverLocationCard({
           <Text
             style={[
               styles.workingText,
-
               isWorking && fresh ? styles.workingTextActive : styles.workingTextInactive,
             ]}
           >
             {isWorking
-  ? t("drivers.working", "Working")
-  : t("drivers.notWorking", "Not Working")}
+                ? t("drivers.working", "Working")
+                : t("drivers.notWorking", "Not Working")}
           </Text>
         </View>
 
@@ -1101,7 +1037,6 @@ function DriverLocationCard({
           onPress={() =>
             router.push({
               pathname: "/(supervisor)/driver-details",
-
               params: {
                 driverId,
               },
@@ -1109,7 +1044,6 @@ function DriverLocationCard({
           }
           style={({ pressed }) => [
             styles.viewDriverButton,
-
             pressed && styles.viewDriverButtonPressed,
           ]}
         >
@@ -1131,9 +1065,7 @@ function DriverAvatar({
   isWorking,
 }: {
   profilePictureUrl?: string | null;
-
   size: number;
-
   isWorking: boolean;
 }) {
   if (profilePictureUrl) {
@@ -1144,8 +1076,6 @@ function DriverAvatar({
           {
             width: size,
             height: size,
-
-            // borderRadius: size / 2,
           },
 
           !isWorking && styles.avatarInactive,
@@ -1166,13 +1096,11 @@ function DriverAvatar({
     <View
       style={[
         styles.avatarContainer,
-
         styles.avatarFallback,
 
         {
           width: size,
           height: size,
-
           borderRadius: 3,
         },
 
@@ -1197,9 +1125,7 @@ function VehicleBadge({
   compact = false,
 }: {
   vehicleType?: string | null;
-
   isWorking: boolean;
-
   compact?: boolean;
 }) {
   const { t } = useTranslation();
@@ -1217,9 +1143,7 @@ function VehicleBadge({
     <View
       style={[
         styles.vehicleBadge,
-
         compact && styles.vehicleBadgeCompact,
-
         !isWorking && styles.vehicleBadgeInactive,
       ]}
     >
@@ -1232,7 +1156,6 @@ function VehicleBadge({
       <Text
         style={[
           styles.vehicleBadgeText,
-
           !isWorking && styles.vehicleBadgeTextInactive,
         ]}
       >
@@ -1248,9 +1171,7 @@ function DriverVehicleIcon({
   color = COLORS.secondary,
 }: {
   vehicleType?: string | null;
-
   size?: number;
-
   color?: string;
 }) {
   if (vehicleType === "bike") {
@@ -1298,7 +1219,6 @@ function getDriverId(location: DriverLocation) {
   if (typeof location.driver === "string") {
     return location.driver;
   }
-
   return (
     location.driver?._id ??
     // location.driver?.id ??
@@ -1310,7 +1230,6 @@ function getDriver(location: DriverLocation) {
   if (typeof location.driver === "string") {
     return null;
   }
-
   return location.driver;
 }
 
@@ -1319,7 +1238,6 @@ function getDriver(location: DriverLocation) {
  */
 function LoadingState() {
   const { t } = useTranslation();
-
   return (
     <View style={styles.center}>
       <ActivityIndicator color={COLORS.primary} />
@@ -1330,16 +1248,11 @@ function LoadingState() {
     </View>
   );
 }
-
-/*
- * ERROR
- */
 function ErrorState({
   error,
   onRetry,
 }: {
   error: string;
-
   onRetry: () => void;
 }) {
   const { t } = useTranslation();
@@ -1350,14 +1263,11 @@ function ErrorState({
         <Text style={styles.errorTitle}>
           {t("location.unavailable", "Location unavailable")}
         </Text>
-
         <Text style={styles.errorText}>{error}</Text>
-
         <Pressable
           onPress={onRetry}
           style={({ pressed }) => [
             styles.retryButton,
-
             pressed && styles.buttonPressed,
           ]}
         >
@@ -1371,7 +1281,6 @@ function ErrorState({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-
     backgroundColor: COLORS.light,
   },
 
@@ -1380,42 +1289,29 @@ const styles = StyleSheet.create({
    */
   topBar: {
     minHeight: 58,
-
     paddingHorizontal: 12,
     paddingVertical: 8,
-
     flexDirection: "row",
     alignItems: "center",
-
     backgroundColor: COLORS.white,
-
     borderBottomWidth: StyleSheet.hairlineWidth,
-
     borderBottomColor: COLORS.border,
-
     zIndex: 10,
   },
 
   backButton: {
     width: 34,
     height: 34,
-
     marginRight: 8,
-
     borderRadius: 9,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     backgroundColor: COLORS.light,
   },
 
   backText: {
     fontSize: 18,
-
     fontWeight: "700",
-
     color: COLORS.primary,
   },
 
@@ -1425,55 +1321,38 @@ const styles = StyleSheet.create({
 
   title: {
     fontSize: 14,
-
     fontWeight: "800",
-
     color: COLORS.primary,
   },
 
   subtitle: {
     marginTop: 1,
-
     fontSize: 9,
-
     color: COLORS.muted,
   },
 
   countBadge: {
     minWidth: 54,
-
     height: 34,
-
     paddingHorizontal: 8,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 9,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     backgroundColor: COLORS.light,
   },
 
   countValue: {
     fontSize: 11,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   countLabel: {
     marginTop: -1,
-
     fontSize: 6,
-
     fontWeight: "700",
-
     color: COLORS.muted,
   },
 
@@ -1482,15 +1361,12 @@ const styles = StyleSheet.create({
    */
   mapContainer: {
     flex: 1,
-
     overflow: "hidden",
-
     backgroundColor: COLORS.light,
   },
 
   map: {
     ...StyleSheet.absoluteFill,
-
     backgroundColor: COLORS.light,
   },
 
@@ -1499,71 +1375,47 @@ const styles = StyleSheet.create({
    */
   liveBadge: {
     position: "absolute",
-
     top: 10,
     left: 10,
-
     height: 29,
-
     paddingHorizontal: 9,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     borderRadius: 9,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     backgroundColor: "rgba(255,255,255,0.95)",
   },
 
   liveDot: {
     width: 7,
-
     height: 7,
-
     marginRight: 5,
-
     borderRadius: 4,
-
     backgroundColor: COLORS.success,
   },
 
   liveText: {
     fontSize: 8,
-
     fontWeight: "800",
-
     color: COLORS.primary,
   },
 
   fitButton: {
     position: "absolute",
-
     top: 10,
     right: 10,
-
     height: 29,
-
     paddingHorizontal: 11,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 9,
-
     backgroundColor: COLORS.primary,
   },
 
   fitButtonText: {
     fontSize: 8,
-
     fontWeight: "800",
-
     color: COLORS.white,
   },
 
@@ -1621,29 +1473,19 @@ const styles = StyleSheet.create({
   },
   markerDriverName: {
     fontSize: 9,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   markerPointer: {
     width: 0,
-
     height: 0,
-
     marginTop: -1,
-
     borderLeftWidth: 5,
-
     borderRightWidth: 5,
-
     borderTopWidth: 7,
-
     borderLeftColor: "transparent",
-
     borderRightColor: "transparent",
-
     borderTopColor: COLORS.white,
   },
 
@@ -1660,23 +1502,16 @@ const styles = StyleSheet.create({
    */
   avatarContainer: {
     flexShrink: 0,
-
     overflow: "hidden",
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderWidth: 2,
-
     borderColor: COLORS.success,
-
     backgroundColor: COLORS.primary,
   },
 
   avatarImage: {
     width: "100%",
-
     height: "100%",
   },
 
@@ -1686,13 +1521,11 @@ const styles = StyleSheet.create({
 
   avatarInactive: {
     borderColor: COLORS.muted,
-
     opacity: 0.62,
   },
 
   avatarFallbackInactive: {
     borderColor: COLORS.muted,
-
     backgroundColor: COLORS.muted,
   },
 
@@ -1701,33 +1534,21 @@ const styles = StyleSheet.create({
    */
   vehicleBadge: {
     alignSelf: "flex-start",
-
     marginTop: 3,
-
     minHeight: 20,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     gap: 4,
-
     paddingHorizontal: 7,
-
     paddingVertical: 3,
-
     borderRadius: 999,
-
     backgroundColor: COLORS.successBackground,
   },
 
   vehicleBadgeCompact: {
     minHeight: 17,
-
     marginTop: 2,
-
     paddingHorizontal: 5,
-
     paddingVertical: 2,
   },
 
@@ -1737,9 +1558,7 @@ const styles = StyleSheet.create({
 
   vehicleBadgeText: {
     fontSize: 7,
-
     fontWeight: "800",
-
     color: COLORS.secondary,
   },
 
@@ -1752,45 +1571,31 @@ const styles = StyleSheet.create({
    */
   driverCard: {
     position: "absolute",
-
     left: 10,
-
     right: 10,
-
     bottom: 30,
-
     padding: 5,
-
     borderRadius: 13,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     backgroundColor: COLORS.white,
-
     elevation: 6,
   },
 
   driverCardTop: {
     flexDirection: "row",
-
     alignItems: "center",
   },
 
   driverInfo: {
     flex: 1,
-
     minWidth: 0,
-
     marginLeft: 8,
   },
 
   driverName: {
     fontSize: 12,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
@@ -1800,17 +1605,13 @@ const styles = StyleSheet.create({
 
   driverFullName: {
     marginTop: 1,
-
     fontSize: 8,
-
     color: COLORS.secondary,
   },
 
   driverSub: {
     marginTop: 2,
-
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
@@ -1819,17 +1620,11 @@ const styles = StyleSheet.create({
    */
   workingBadge: {
     marginLeft: 6,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     gap: 3,
-
     paddingHorizontal: 6,
-
     paddingVertical: 4,
-
     borderRadius: 999,
   },
 
@@ -1843,9 +1638,7 @@ const styles = StyleSheet.create({
 
   workingDot: {
     width: 5,
-
     height: 5,
-
     borderRadius: 3,
   },
 
@@ -1859,7 +1652,6 @@ const styles = StyleSheet.create({
 
   workingText: {
     fontSize: 6,
-
     fontWeight: "900",
   },
 
@@ -1873,23 +1665,16 @@ const styles = StyleSheet.create({
 
   closeButton: {
     width: 27,
-
     height: 27,
-
     marginLeft: 5,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: COLORS.light,
   },
 
   closeText: {
     fontSize: 17,
-
     color: COLORS.muted,
   },
 
@@ -1910,61 +1695,43 @@ const styles = StyleSheet.create({
   },
   locationRow: {
     minHeight: 43,
-
     marginTop: 8,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
   },
 
   locationMetric: {
     flex: 1,
-
     alignItems: "center",
-
     paddingVertical: 6,
   },
 
   metricDivider: {
     width: StyleSheet.hairlineWidth,
-
     height: 25,
-
     backgroundColor: COLORS.border,
   },
 
   metricLabel: {
     fontSize: 7,
-
     color: COLORS.muted,
   },
 
   metricValue: {
     marginTop: 2,
-
     fontSize: 9,
-
     fontWeight: "800",
-
     color: COLORS.primary,
   },
 
   viewDriverButton: {
     height: 32,
-
     marginTop: 7,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: COLORS.primary,
   },
 
@@ -1974,9 +1741,7 @@ const styles = StyleSheet.create({
 
   viewDriverText: {
     fontSize: 8,
-
     fontWeight: "800",
-
     color: COLORS.white,
   },
 
@@ -1985,31 +1750,20 @@ const styles = StyleSheet.create({
    */
   warningBadge: {
     position: "absolute",
-
     left: 10,
-
     right: 10,
-
     bottom: 30,
-
     minHeight: 30,
-
     paddingHorizontal: 10,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: COLORS.errorBackground,
   },
 
   warningText: {
     fontSize: 8,
-
     fontWeight: "700",
-
     color: COLORS.error,
   },
 
@@ -2017,65 +1771,43 @@ const styles = StyleSheet.create({
     position: "absolute",
 
     left: 24,
-
     right: 24,
-
     top: "38%",
-
     padding: 16,
-
     alignItems: "center",
-
     borderRadius: 13,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     backgroundColor: "rgba(255,255,255,0.96)",
   },
 
   emptyTitle: {
     fontSize: 11,
-
     fontWeight: "800",
-
     color: COLORS.primary,
   },
 
   emptyText: {
     marginTop: 4,
-
     maxWidth: 260,
-
     fontSize: 8,
-
     lineHeight: 13,
-
     textAlign: "center",
-
     color: COLORS.muted,
   },
 
   attribution: {
     position: "absolute",
-
     right: 5,
-
     bottom: 4,
-
     paddingHorizontal: 5,
-
     paddingVertical: 2,
-
     borderRadius: 3,
-
     backgroundColor: "rgba(255,255,255,0.88)",
   },
 
   attributionText: {
     fontSize: 7,
-
     color: COLORS.muted,
   },
 
@@ -2084,77 +1816,53 @@ const styles = StyleSheet.create({
    */
   center: {
     flex: 1,
-
     paddingHorizontal: 20,
-
     alignItems: "center",
-
     justifyContent: "center",
   },
 
   stateText: {
     marginTop: 7,
-
     fontSize: 9,
-
     color: COLORS.muted,
   },
 
   errorCard: {
     width: "100%",
-
     padding: 14,
-
     alignItems: "center",
-
     borderRadius: 12,
-
     backgroundColor: COLORS.errorBackground,
   },
 
   errorTitle: {
     fontSize: 11,
-
     fontWeight: "800",
-
     color: COLORS.error,
   },
 
   errorText: {
     marginTop: 4,
-
     fontSize: 8,
-
     lineHeight: 13,
-
     textAlign: "center",
-
     color: COLORS.error,
   },
 
   retryButton: {
     height: 30,
-
     minWidth: 80,
-
     marginTop: 9,
-
     paddingHorizontal: 12,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: COLORS.primary,
   },
 
   retryText: {
     fontSize: 8,
-
     fontWeight: "800",
-
     color: COLORS.white,
   },
 
@@ -2181,9 +1889,7 @@ const styles = StyleSheet.create({
 
   markerDriverPhone: {
     marginTop: 1,
-
     fontSize: 7,
-
     color: COLORS.muted,
   },
 });

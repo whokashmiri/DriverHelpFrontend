@@ -12,7 +12,6 @@ import {
 
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-
 import { AppScreen } from "../../components/AppScreen";
 import { useAuth } from "../../hooks/useAuth";
 import { useLanguage } from "../../context/LanguageContext";
@@ -36,7 +35,6 @@ export default function DriverProfileScreen() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const { language } = useLanguage();
-
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -6,7 +6,6 @@ import { useAuth } from "../../hooks/useAuth";
 
 export default function DriverLayout() {
   const { user, isAuthenticated, isLoading } = useAuth();
-
   const { appMode } = useAppMode();
 
   if (isLoading) {
@@ -32,20 +31,15 @@ export default function DriverLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-
         contentStyle: {
           backgroundColor: "#F8FAFC",
         },
       }}
     >
       <Stack.Screen name="index" />
-
       <Stack.Screen name="order-history" />
-
       <Stack.Screen name="shifts" />
-
       <Stack.Screen name="stats" />
-
       <Stack.Screen name="profile" />
     </Stack>
   );

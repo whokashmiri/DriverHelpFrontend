@@ -11,12 +11,9 @@ import { Stack } from "expo-router";
 
 import { useAppUpdates } from "../hooks/useAppUpdates";
 import { useForceUpdate } from "../hooks/useForceUpdate";
-
 import ForceUpdateScreen from "../components/ForceUpdateScreen";
 import PushNotificationManager from "../components/PushNotificationManager";
-
 import "../services/pushNotifications";
-
 import { AuthProvider } from "@/context/AuthContext";
 import { AppModeProvider } from "@/context/AppModeContext";
 import { LanguageProvider } from "../context/LanguageContext";

@@ -3,7 +3,8 @@ import * as ImageManipulator from "expo-image-manipulator";
 export type OrderImageType =
   | "pickup"
   | "delivery"
-  | "cancellation";
+  | "cancellation"
+  | "issue";
 
 const IMAGE_CONFIG: Record<
   OrderImageType,
@@ -23,6 +24,11 @@ const IMAGE_CONFIG: Record<
   },
 
   cancellation: {
+    maxWidth: 1600,
+    quality: 0.75,
+  },
+
+  issue: {
     maxWidth: 1600,
     quality: 0.75,
   },

@@ -23,33 +23,24 @@ const COLORS = {
   primary: "#07393C",
   secondary: "#2C666E",
   white: "#FFFFFF",
-
   border: "#CAD4D4",
   muted: "#667577",
-
   error: "#B91C1C",
   errorBackground: "#FDECEC",
-
   success: "#166534",
   successBackground: "#EAF7EE",
 };
 
 export default function SupervisorProfileScreen() {
   const { t } = useTranslation();
-
   const { user, logout } = useAuth();
-
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
-
   const handleLogout = async () => {
     try {
       setIsLoggingOut(true);
       setError(null);
-
       await logout();
-
       router.replace("/(auth)/login");
     } catch (err) {
       setError(
@@ -123,14 +114,12 @@ export default function SupervisorProfileScreen() {
             <View
               style={[
                 styles.statusBadge,
-
                 user?.isActive ? styles.activeBadge : styles.inactiveBadge,
               ]}
             >
               <Text
                 style={[
                   styles.statusText,
-
                   user?.isActive ? styles.activeText : styles.inactiveText,
                 ]}
               >
@@ -153,9 +142,7 @@ export default function SupervisorProfileScreen() {
           onPress={handleLogout}
           style={({ pressed }) => [
             styles.logoutButton,
-
             pressed && !isLoggingOut && styles.logoutButtonPressed,
-
             isLoggingOut && styles.logoutButtonDisabled,
           ]}
         >
@@ -174,7 +161,6 @@ function ProfileRow({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>
-
       <Text style={styles.value} numberOfLines={1}>
         {value}
       </Text>
@@ -216,27 +202,19 @@ const styles = StyleSheet.create({
   identityCard: {
     flexDirection: "row",
     alignItems: "center",
-
     padding: 16,
-
     borderRadius: 16,
-
     backgroundColor: COLORS.primary,
-
     marginBottom: 14,
   },
 
   avatar: {
     width: 54,
     height: 54,
-
     borderRadius: 27,
-
     alignItems: "center",
     justifyContent: "center",
-
     backgroundColor: COLORS.white,
-
     marginRight: 13,
   },
 
@@ -259,91 +237,71 @@ const styles = StyleSheet.create({
 
   iqama: {
     marginTop: 3,
-
     fontSize: 12,
-
     color: "#D9E6E7",
   },
 
   roleBadge: {
     marginTop: 7,
-
     paddingHorizontal: 9,
     paddingVertical: 4,
-
     borderRadius: 999,
-
     backgroundColor: COLORS.secondary,
   },
 
   roleText: {
     fontSize: 10,
     fontWeight: "800",
-
     color: COLORS.white,
   },
 
   card: {
     paddingHorizontal: 15,
     paddingTop: 15,
-
     borderRadius: 16,
-
     backgroundColor: COLORS.white,
-
     borderWidth: 1,
     borderColor: COLORS.border,
-
     marginBottom: 14,
   },
 
   cardTitle: {
     fontSize: 15,
     fontWeight: "900",
-
     color: COLORS.primary,
-
     marginBottom: 5,
   },
 
   row: {
     paddingVertical: 12,
-
     borderBottomWidth: StyleSheet.hairlineWidth,
-
     borderBottomColor: COLORS.border,
   },
 
   label: {
     fontSize: 11,
     fontWeight: "600",
-
     color: COLORS.muted,
   },
 
   value: {
     marginTop: 4,
-
     fontSize: 14,
     fontWeight: "800",
-
     color: COLORS.black,
   },
 
   statusRow: {
     minHeight: 58,
-
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-
     paddingVertical: 11,
   },
 
   statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-
     borderRadius: 999,
   },
 
@@ -371,31 +329,23 @@ const styles = StyleSheet.create({
   errorBox: {
     paddingHorizontal: 12,
     paddingVertical: 10,
-
     borderRadius: 10,
-
     backgroundColor: COLORS.errorBackground,
-
     marginBottom: 12,
   },
 
   errorText: {
     fontSize: 12,
     lineHeight: 18,
-
     color: COLORS.error,
   },
 
   logoutButton: {
     height: 47,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 11,
-
     backgroundColor: COLORS.error,
-
     marginTop: 4,
   },
 

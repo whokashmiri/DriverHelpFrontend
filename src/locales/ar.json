@@ -389,6 +389,37 @@
 
     "footer": "عملك مهم. حافظ على تحديث Spark Go باستمرار.",
     "bottomBranding": "SPARK GO · التحقق من الإصدار"
-  }
+  },
 
+  "issues": {
+    "title": "البلاغات",
+    "submitTitle": "إرسال بلاغ",
+    "chooseCategory": "اختر نوع البلاغ",
+    "accident": "حادث",
+    "fine": "مخالفة",
+    "home": "السكن",
+    "other": "أخرى",
+    "all": "الكل",
+    "descriptionPlaceholder": "صف ما حدث...",
+    "descriptionRequired": "يرجى كتابة وصف للبلاغ.",
+    "attachments": "صور / فيديو",
+    "camera": "الكاميرا",
+    "gallery": "المعرض",
+    "save": "حفظ",
+    "videoTooLargeTitle": "الفيديو كبير جدًا",
+    "videoTooLarge": "يجب أن يكون حجم كل فيديو أقل من 50 ميجابايت.",
+    "cameraPermission": "يلزم السماح بالوصول إلى الكاميرا.",
+    "attachFailed": "تعذر إرفاق الملف المحدد",
+    "uploadingVideo": "جاري رفع الفيديو، قد يستغرق ذلك بعض الوقت...",
+    "submittedTitle": "تم إرسال البلاغ",
+    "submitted": "يمكن لمشرفك الآن رؤية هذا البلاغ.",
+    "submitFailed": "تعذر إرسال البلاغ",
+    "recent": "البلاغات الأخيرة",
+    "empty": "لم يتم إرسال أي بلاغات بعد.",
+    "loadFailed": "تعذر تحميل البلاغات",
+    "supervisorSubtitle": "البلاغات المرسلة من المناديب",
+    "supervisorEmpty": "لا توجد بلاغات.",
+    "allDrivers": "جميع المناديب",
+    "refresh": "تحديث"
+  }
 }

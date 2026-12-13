@@ -579,6 +579,11 @@ export default function SupervisorHomeScreen() {
                     title={t("orders.title", "Orders")}
                     onPress={() => router.push("/(supervisor)/orders")}
                   />
+
+                  <DashboardButton
+                    title={t("issues.title", "Issues")}
+                    onPress={() => router.push("/(supervisor)/issues")}
+                  />
                 </View>
               </View>
             </>
@@ -809,23 +814,17 @@ function DashboardButton({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-
     backgroundColor: COLORS.light,
   },
 
 
   content: {
     flex: 1,
-
     width: "100%",
     maxWidth: 720,
-
     alignSelf: "center",
-
     paddingHorizontal: 14,
-
     paddingTop: 10,
-
     paddingBottom: 12,
   },
 
@@ -835,80 +834,57 @@ const styles = StyleSheet.create({
 
   title: {
     fontSize: 17,
-
     fontWeight: "800",
-
     color: COLORS.primary,
   },
 
   subtitle: {
     marginTop: 2,
-
     fontSize: 10,
-
     color: COLORS.secondary,
   },
 
   center: {
     flex: 1,
-
     alignItems: "center",
-
     justifyContent: "center",
   },
 
   errorBox: {
     paddingHorizontal: 10,
-
     paddingVertical: 8,
-
     borderRadius: 10,
-
     backgroundColor: COLORS.errorLight,
   },
 
   errorText: {
     fontSize: 10,
-
     color: COLORS.error,
   },
 
  
   statsRow: {
     flexDirection: "row",
-
     gap: 7,
-
     marginBottom: 10,
   },
 
   statCard: {
     flex: 1,
-
     minWidth: 0,
-
     height: 64,
-
     paddingHorizontal: 5,
-
     paddingVertical: 7,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 10,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     backgroundColor: COLORS.white,
   },
 
   statCardActive: {
     backgroundColor: COLORS.primary,
-
     borderColor: COLORS.primary,
   },
 
@@ -918,9 +894,7 @@ const styles = StyleSheet.create({
 
   statValue: {
     fontSize: 17,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
@@ -930,13 +904,9 @@ const styles = StyleSheet.create({
 
   statLabel: {
     marginTop: 2,
-
     fontSize: 8,
-
     fontWeight: "700",
-
     color: COLORS.muted,
-
     textAlign: "center",
   },
 
@@ -946,91 +916,60 @@ const styles = StyleSheet.create({
 
   section: {
     flex: 1,
-
     minHeight: 0,
-
     paddingHorizontal: 10,
-
     paddingTop: 9,
-
     paddingBottom: 7,
-
     marginBottom: 10,
-
     borderRadius: 12,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     backgroundColor: COLORS.white,
   },
 
   sectionHeader: {
     flexDirection: "row",
-
     alignItems: "center",
-
     justifyContent: "space-between",
-
     marginBottom: 5,
   },
 
   sectionTitleRow: {
     flexDirection: "row",
-
     alignItems: "center",
-
     flexShrink: 1,
   },
 
   sectionTitle: {
     fontSize: 12,
-
     fontWeight: "800",
-
     color: COLORS.primary,
   },
 
   countBadge: {
     minWidth: 20,
-
     height: 20,
-
     marginLeft: 6,
-
     paddingHorizontal: 5,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 10,
-
     backgroundColor: COLORS.light,
   },
 
   countText: {
     fontSize: 8,
-
     fontWeight: "800",
-
     color: COLORS.secondary,
   },
 
   createDriverButton: {
     minHeight: 29,
-
     marginLeft: 8,
-
     paddingHorizontal: 8,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: COLORS.primary,
   },
 
@@ -1040,16 +979,13 @@ const styles = StyleSheet.create({
 
   createDriverButtonText: {
     fontSize: 8,
-
     fontWeight: "800",
-
     color: COLORS.white,
   },
 
  
   driverList: {
     flex: 1,
-
     minHeight: 0,
   },
 
@@ -1060,12 +996,8 @@ const styles = StyleSheet.create({
 
   driverRow: {
     minHeight: 82,
-
     paddingVertical: 7,
-
     borderBottomWidth: StyleSheet.hairlineWidth,
-
-
   },
 
   driverRowPressed: {
@@ -1080,71 +1012,49 @@ const styles = StyleSheet.create({
 
   driverAvatar: {
     width: 32,
-
     height: 32,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 16,
-
     backgroundColor: COLORS.light,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     marginRight: 8,
   },
 
   driverAvatarText: {
     fontSize: 11,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   driverInfo: {
     flex: 0,
-    // backgroundColor:"red",
-
     minWidth: 0,
-
     paddingRight: 20,
   },
 
    driverInfoCount: {
-    // backgroundColor:"green",
     flex: 1,
     flexDirection:"row",
-
     minWidth: 0,
-
     paddingRight: 6,
   },
   driverName: {
     fontSize: 10,
-
     fontWeight: "700",
-
     color: COLORS.black,
   },
 
   driverIqama: {
     marginTop: 1,
-
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
   workBadge: {
     paddingHorizontal: 6,
-
     paddingVertical: 3,
-
     borderRadius: 999,
   },
 
@@ -1158,7 +1068,6 @@ const styles = StyleSheet.create({
 
   workBadgeText: {
     fontSize: 7,
-
     fontWeight: "800",
   },
 
@@ -1172,90 +1081,63 @@ const styles = StyleSheet.create({
 
   inactiveAccountBadge: {
     marginLeft: 4,
-
     paddingHorizontal: 5,
-
     paddingVertical: 3,
-
     borderRadius: 999,
-
     backgroundColor: COLORS.errorLight,
   },
 
   inactiveAccountText: {
     fontSize: 7,
-
     fontWeight: "800",
-
     color: COLORS.error,
   },
 
 
   driverMetrics: {
     flexDirection: "row",
-
     marginTop: 7,
-
     marginLeft: 5,
-
     paddingTop: 6,
-
     borderTopWidth: StyleSheet.hairlineWidth,
-
     borderTopColor: COLORS.border,
   },
 
   driverMetric: {
     flex: 1,
-
     minWidth: 0,
-
     alignItems: "center",
     flexDirection: "row",
-
     paddingHorizontal: 1,
   },
 
   driverMetricValue: {
     fontSize: 12,
-
     gap: 2,
-
     fontWeight: "800",
-
     color: COLORS.primary,
-
     textAlign: "center",
     marginLeft: 2,
   },
 
   driverMetricLabel: {
     marginTop: 2,
-
     fontSize: 8,
-
     fontWeight: "600",
-
     color: COLORS.muted,
-
     textAlign: "center",
   },
 
   emptyState: {
     flex: 1,
-
     paddingVertical: 14,
-
     alignItems: "center",
-
     justifyContent: "center",
   },
 
   emptyText: {
     fontSize: 9,
-
     color: COLORS.muted,
-
     textAlign: "center",
   },
 quickActionsContainer: {
@@ -1264,25 +1146,17 @@ quickActionsContainer: {
 
   actions: {
     flexDirection: "row",
-
     gap: 6,
   },
 
   actionButton: {
     flex: 1,
-
     height: 34,
-
     minWidth: 0,
-
     paddingHorizontal: 3,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: COLORS.primary,
   },
 
@@ -1292,18 +1166,13 @@ quickActionsContainer: {
 
   actionText: {
     fontSize: 8,
-
     fontWeight: "800",
-
     color: COLORS.white,
-
     textAlign: "center",
   },
   driverAvatarImage: {
     width: "100%",
-
     height: "100%",
-
     borderRadius: 16,
   },
 });

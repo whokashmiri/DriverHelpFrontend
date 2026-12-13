@@ -12,9 +12,7 @@ import {
 } from "react-native";
 
 import { router } from "expo-router";
-
 import { useTranslation } from "react-i18next";
-
 import { CalendarDays, ChevronDown, X } from "lucide-react-native";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -24,18 +22,13 @@ import {
 } from "../../api/statsApi";
 
 import { getMyDrivers } from "../../api/driverApi";
-
 import { AppScreen } from "../../components/AppScreen";
-
 import { useLanguage } from "../../context/LanguageContext";
-
 import type { Driver } from "../../types/driver";
-
 import type {
   SupervisorDashboardStatsResponse,
   SupervisorRangeStatsResponse,
 } from "../../types/stats";
-
 import { formatDuration, getErrorMessage } from "../../utils";
 
 const COLORS = {
@@ -44,13 +37,10 @@ const COLORS = {
   primary: "#07393C",
   secondary: "#2C666E",
   white: "#FFFFFF",
-
   border: "#CAD4D4",
   muted: "#667577",
-
   error: "#B91C1C",
   errorBackground: "#FDECEC",
-
   success: "#166534",
   successLight: "#EAF7EE",
 };
@@ -64,42 +54,29 @@ type DriverFilterValue = "all" | string;
 
 export default function SupervisorStatsScreen() {
   const { t } = useTranslation();
-
   const { language } = useLanguage();
-
   const { user } = useAuth();
-
   const [data, setData] = useState<SupervisorDashboardStatsResponse | null>(
     null,
   );
 
   const [drivers, setDrivers] = useState<StatsDriver[]>([]);
-
   const [rangeStats, setRangeStats] =
     useState<SupervisorRangeStatsResponse | null>(null);
 
   const [selectedDriverId, setSelectedDriverId] =
     useState<DriverFilterValue>("all");
-
   const [driverModalVisible, setDriverModalVisible] = useState(false);
-
   const [fromDate, setFromDate] = useState(getDefaultFromDate());
-
   const [toDate, setToDate] = useState(getTodayDate());
-
   const [isLoading, setIsLoading] = useState(true);
-
   const [isFiltering, setIsFiltering] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
-
   const [filterError, setFilterError] = useState<string | null>(null);
-
   const selectedDriver = useMemo(() => {
     if (selectedDriverId === "all") {
       return null;
     }
-
     return (
       drivers.find((driver) => getDriverId(driver) === selectedDriverId) ?? null
     );
@@ -108,35 +85,24 @@ export default function SupervisorStatsScreen() {
   const loadStats = useCallback(async () => {
     try {
       setError(null);
-
       const [statsResponse, driversResponse] = await Promise.all([
         getSupervisorDashboardStats(),
-
         getMyDrivers(),
       ]);
 
       setData(statsResponse);
-
       const managedDrivers: StatsDriver[] = driversResponse.drivers ?? [];
-
       const supervisorRow: StatsDriver | null =
         user?.role === "supervisor" && user.canDeliverOrders === true
           ? {
               _id: user.id,
               id: user.id,
-
               iqamaId: user.iqamaId,
-
               name: user.name,
-
               phone: user.phone ?? null,
-
               role: "supervisor",
-
               isActive: user.isActive,
-
               supervisor: null,
-
               isSupervisorSelf: true,
             }
           : null;
@@ -166,14 +132,10 @@ export default function SupervisorStatsScreen() {
 
       if (!isValidDateString(fromDate) || !isValidDateString(toDate)) {
         setFilterError(t("stats.invalidDate", "Use date format YYYY-MM-DD"));
-
         return;
       }
-
       const from = new Date(`${fromDate}T00:00:00`);
-
       const to = new Date(`${toDate}T00:00:00`);
-
       if (to.getTime() < from.getTime()) {
         setFilterError(
           t("stats.invalidRange", "To date cannot be before From date"),
@@ -187,7 +149,6 @@ export default function SupervisorStatsScreen() {
       const response = await getSupervisorRangeStats(
         fromDate,
         toDate,
-
         selectedDriverId === "all" ? undefined : selectedDriverId,
       );
 
@@ -206,13 +167,9 @@ export default function SupervisorStatsScreen() {
 
   const handleResetFilter = () => {
     setSelectedDriverId("all");
-
     setFromDate(getDefaultFromDate());
-
     setToDate(getTodayDate());
-
     setRangeStats(null);
-
     setFilterError(null);
   };
 
@@ -230,7 +187,6 @@ export default function SupervisorStatsScreen() {
 
         <View style={styles.heading}>
           <Text style={styles.title}>{t("stats.title", "Statistics")}</Text>
-
           <Text style={styles.subtitle}>
             {t(
               "stats.supervisorSubtitle",
@@ -316,7 +272,6 @@ export default function SupervisorStatsScreen() {
         onClose={() => setDriverModalVisible(false)}
         onSelect={(driverId) => {
           setSelectedDriverId(driverId);
-
           setDriverModalVisible(false);
         }}
       />
@@ -337,23 +292,14 @@ function CustomFilterCard({
   error,
 }: {
   fromDate: string;
-
   toDate: string;
-
   setFromDate: (value: string) => void;
-
   setToDate: (value: string) => void;
-
   selectedDriver: StatsDriver | null;
-
   onOpenDriver: () => void;
-
   onApply: () => void;
-
   onReset: () => void;
-
   loading: boolean;
-
   error: string | null;
 }) {
   const { t } = useTranslation();
@@ -364,22 +310,18 @@ function CustomFilterCard({
         <View style={styles.filterHeaderIcon}>
           <CalendarDays size={15} color={COLORS.primary} />
         </View>
-
         <View style={styles.filterHeaderText}>
           <Text style={styles.filterTitle}>
             {t("stats.customRange", "Custom Report")}
           </Text>
-
           <Text style={styles.filterSubtitle}>
             {t("stats.customRangeSubtitle", "Filter by dates and driver")}
           </Text>
         </View>
-
         <Pressable onPress={onReset} style={styles.resetButton}>
           <Text style={styles.resetText}>{t("common.reset", "Reset")}</Text>
         </Pressable>
       </View>
-
       <Text style={styles.fieldLabel}>{t("stats.driver", "Driver")}</Text>
 
       <Pressable
@@ -462,9 +404,7 @@ function CustomFilterCard({
         disabled={loading}
         style={({ pressed }) => [
           styles.applyButton,
-
           pressed && styles.applyButtonPressed,
-
           loading && styles.applyButtonDisabled,
         ]}
       >
@@ -486,9 +426,7 @@ function FilteredStatsCard({
   selectedDriver,
 }: {
   stats: SupervisorRangeStatsResponse;
-
   language: "ar" | "en";
-
   selectedDriver: StatsDriver | null;
 }) {
   const { t } = useTranslation();
@@ -571,13 +509,11 @@ function FilteredMetric({
   value,
 }: {
   label: string;
-
   value: string;
 }) {
   return (
     <View style={styles.filteredMetric}>
       <Text style={styles.filteredMetricValue}>{value}</Text>
-
       <Text style={styles.filteredMetricLabel}>{label}</Text>
     </View>
   );
@@ -591,11 +527,8 @@ function DriverFilterModal({
   onSelect,
 }: {
   visible: boolean;
-
   drivers: StatsDriver[];
-
   selectedDriverId: DriverFilterValue;
-
   onClose: () => void;
 
   onSelect: (driverId: DriverFilterValue) => void;
@@ -616,7 +549,6 @@ function DriverFilterModal({
               <Text style={styles.modalTitle}>
                 {t("stats.selectDriver", "Select Driver")}
               </Text>
-
               <Text style={styles.modalSubtitle}>
                 {t(
                   "stats.selectDriverDescription",
@@ -683,11 +615,8 @@ function DriverOption({
   onPress,
 }: {
   title: string;
-
   subtitle: string;
-
   selected: boolean;
-
   onPress: () => void;
 }) {
   return (
@@ -695,18 +624,14 @@ function DriverOption({
       onPress={onPress}
       style={({ pressed }) => [
         styles.driverOption,
-
         selected && styles.driverOptionSelected,
-
         pressed && styles.driverOptionPressed,
       ]}
     >
       <View style={{ flex: 1 }}>
         <Text style={styles.driverOptionTitle}>{title}</Text>
-
         <Text style={styles.driverOptionSubtitle}>{subtitle}</Text>
       </View>
-
       <View style={[styles.radioOuter, selected && styles.radioOuterSelected]}>
         {selected && <View style={styles.radioInner} />}
       </View>
@@ -720,9 +645,7 @@ function PeriodCard({
   language,
 }: {
   title: string;
-
   data: SupervisorDashboardStatsResponse["stats"]["today"];
-
   language: "ar" | "en";
 }) {
   const { t } = useTranslation();
@@ -731,7 +654,6 @@ function PeriodCard({
     <View style={styles.periodCard}>
       <View style={styles.periodHeader}>
         <Text style={styles.periodTitle}>{title}</Text>
-
         <View style={styles.periodAccent} />
       </View>
 
@@ -770,7 +692,6 @@ function SummaryCard({
   value,
 }: {
   label: string;
-
   value: string;
 }) {
   return (
@@ -787,13 +708,11 @@ function MetricCard({
   value,
 }: {
   label: string;
-
   value: string;
 }) {
   return (
     <View style={styles.metricCard}>
       <Text style={styles.metricValue}>{value}</Text>
-
       <Text style={styles.metricLabel}>{label}</Text>
     </View>
   );
@@ -805,25 +724,19 @@ function getDriverId(driver: StatsDriver) {
 
 function getTodayDate() {
   const now = new Date();
-
   return formatInputDate(now);
 }
 
 function getDefaultFromDate() {
   const date = new Date();
-
   date.setDate(date.getDate() - 6);
-
   return formatInputDate(date);
 }
 
 function formatInputDate(date: Date) {
   const year = date.getFullYear();
-
   const month = String(date.getMonth() + 1).padStart(2, "0");
-
   const day = String(date.getDate()).padStart(2, "0");
-
   return `${year}-${month}-${day}`;
 }
 
@@ -833,38 +746,29 @@ function isValidDateString(value: string) {
   }
 
   const date = new Date(`${value}T00:00:00`);
-
   return !Number.isNaN(date.getTime());
 }
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-
     backgroundColor: COLORS.light,
   },
-
   content: {
     paddingHorizontal: 12,
-
     paddingTop: 8,
-
     paddingBottom: 24,
   },
 
   backButton: {
     alignSelf: "flex-start",
-
     paddingVertical: 3,
-
     marginBottom: 5,
   },
 
   backText: {
     fontSize: 12,
-
     fontWeight: "700",
-
     color: COLORS.secondary,
   },
 
@@ -874,193 +778,135 @@ const styles = StyleSheet.create({
 
   title: {
     fontSize: 21,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   subtitle: {
     marginTop: 2,
-
     fontSize: 11,
-
     lineHeight: 15,
-
     color: COLORS.muted,
   },
 
   loading: {
     minHeight: 120,
-
     alignItems: "center",
-
     justifyContent: "center",
   },
 
   errorBox: {
     paddingHorizontal: 10,
-
     paddingVertical: 8,
-
     borderRadius: 9,
-
     backgroundColor: COLORS.errorBackground,
   },
 
   errorText: {
     fontSize: 10,
-
     lineHeight: 14,
-
     color: COLORS.error,
   },
 
   driverGrid: {
     flexDirection: "row",
-
     gap: 7,
-
     marginBottom: 8,
   },
 
   summaryCard: {
     flex: 1,
-
     minHeight: 62,
-
     paddingHorizontal: 10,
-
     paddingVertical: 8,
-
     borderRadius: 10,
-
     backgroundColor: COLORS.primary,
-
     justifyContent: "center",
   },
 
   summaryValue: {
     fontSize: 18,
-
     fontWeight: "900",
-
     color: COLORS.white,
   },
 
   summaryLabel: {
     marginTop: 1,
-
     fontSize: 8,
-
     fontWeight: "600",
-
     color: "#D9E6E7",
   },
 
   filterCard: {
     padding: 10,
-
     marginBottom: 9,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     borderRadius: 12,
-
     backgroundColor: COLORS.white,
   },
 
   filterHeader: {
     flexDirection: "row",
-
     alignItems: "center",
-
     marginBottom: 10,
   },
 
   filterHeaderIcon: {
     width: 30,
-
     height: 30,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: COLORS.light,
   },
 
   filterHeaderText: {
     flex: 1,
-
     marginLeft: 7,
   },
 
   filterTitle: {
     fontSize: 12,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   filterSubtitle: {
     marginTop: 1,
-
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
   resetButton: {
     paddingHorizontal: 8,
-
     paddingVertical: 5,
-
     borderRadius: 7,
-
     backgroundColor: COLORS.light,
   },
 
   resetText: {
     fontSize: 8,
-
     fontWeight: "800",
-
     color: COLORS.secondary,
   },
 
   fieldLabel: {
     marginBottom: 4,
-
     fontSize: 8,
-
     fontWeight: "700",
-
     color: COLORS.muted,
   },
 
   selector: {
     minHeight: 42,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     paddingHorizontal: 10,
-
     marginBottom: 9,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
   },
 
@@ -1070,23 +916,18 @@ const styles = StyleSheet.create({
 
   selectorContent: {
     flex: 1,
-
     minWidth: 0,
   },
 
   selectorPrimary: {
     fontSize: 10,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   selectorSecondary: {
     marginTop: 1,
-
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
@@ -1102,65 +943,43 @@ const styles = StyleSheet.create({
 
   dateInputBox: {
     height: 38,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     paddingHorizontal: 8,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
   },
 
   dateInput: {
     flex: 1,
-
     marginLeft: 6,
-
     paddingVertical: 0,
-
     fontSize: 9,
-
     fontWeight: "700",
-
     color: COLORS.black,
   },
 
   filterErrorBox: {
     marginTop: 7,
-
     paddingHorizontal: 8,
-
     paddingVertical: 6,
-
     borderRadius: 7,
-
     backgroundColor: COLORS.errorBackground,
   },
 
   filterErrorText: {
     fontSize: 9,
-
     color: COLORS.error,
   },
 
   applyButton: {
     height: 36,
-
     marginTop: 9,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 9,
-
     backgroundColor: COLORS.primary,
   },
 
@@ -1174,188 +993,133 @@ const styles = StyleSheet.create({
 
   applyButtonText: {
     fontSize: 10,
-
     fontWeight: "900",
-
     color: COLORS.white,
   },
 
   filteredCard: {
     padding: 10,
-
     marginBottom: 10,
-
     borderWidth: 1,
-
     borderColor: COLORS.secondary,
-
     borderRadius: 12,
-
     backgroundColor: COLORS.white,
   },
 
   filteredHeader: {
     flexDirection: "row",
-
     alignItems: "center",
-
     marginBottom: 8,
   },
 
   filteredTitle: {
     fontSize: 12,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   filteredRange: {
     marginTop: 2,
-
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
   scopeBadge: {
     paddingHorizontal: 7,
-
     paddingVertical: 4,
-
     borderRadius: 999,
-
     backgroundColor: COLORS.successLight,
   },
 
   scopeBadgeText: {
     fontSize: 7,
-
     fontWeight: "900",
-
     color: COLORS.success,
   },
 
   filteredGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-
     gap: 6,
   },
 
   filteredMetric: {
     flex: 1,
-
     minHeight: 54,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     paddingHorizontal: 4,
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
   },
 
   filteredMetricValue: {
     fontSize: 15,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   filteredMetricLabel: {
     marginTop: 2,
-
     fontSize: 7,
-
     color: COLORS.muted,
-
     textAlign: "center",
   },
 
   filteredWorkBox: {
     marginTop: 7,
-
     paddingHorizontal: 9,
-
     paddingVertical: 7,
-
     borderRadius: 8,
-
     backgroundColor: COLORS.light,
-
     borderLeftWidth: 3,
-
     borderLeftColor: COLORS.secondary,
   },
 
   filteredWorkLabel: {
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
   filteredWorkValue: {
     marginTop: 1,
-
     fontSize: 13,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   teamInfoRow: {
     flexDirection: "row",
-
     justifyContent: "space-between",
-
     marginTop: 7,
-
     paddingTop: 7,
-
     borderTopWidth: StyleSheet.hairlineWidth,
-
     borderTopColor: COLORS.border,
   },
 
   teamInfoText: {
     fontSize: 8,
-
     fontWeight: "700",
-
     color: COLORS.muted,
   },
 
   sectionDivider: {
     marginTop: 2,
-
     marginBottom: 7,
   },
 
   sectionDividerText: {
     fontSize: 10,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   periodCard: {
     padding: 11,
-
     borderRadius: 12,
-
     backgroundColor: COLORS.white,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     marginBottom: 8,
   },
 
@@ -1365,27 +1129,20 @@ const styles = StyleSheet.create({
 
   periodTitle: {
     fontSize: 14,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   periodAccent: {
     width: 24,
-
     height: 3,
-
     marginTop: 4,
-
     borderRadius: 2,
-
     backgroundColor: COLORS.secondary,
   },
 
   row: {
     flexDirection: "row",
-
     gap: 7,
   },
 
@@ -1393,135 +1150,92 @@ const styles = StyleSheet.create({
     flex: 1,
     width: "31%",
     minHeight: 58,
-
     paddingHorizontal: 10,
-
     paddingVertical: 9,
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     justifyContent: "center",
   },
 
   metricValue: {
     fontSize: 17,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   metricLabel: {
     marginTop: 2,
-
     fontSize: 9,
-
     fontWeight: "600",
-
     color: COLORS.muted,
   },
 
   workBox: {
     marginTop: 7,
-
     paddingHorizontal: 10,
-
     paddingVertical: 8,
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
-
     borderLeftWidth: 3,
-
     borderLeftColor: COLORS.secondary,
   },
 
   workLabel: {
     fontSize: 9,
-
     fontWeight: "600",
-
     color: COLORS.muted,
   },
 
   workValue: {
     marginTop: 2,
-
     fontSize: 14,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   modalBackdrop: {
     flex: 1,
-
     justifyContent: "flex-end",
-
     backgroundColor: "rgba(0, 0, 0, 0.35)",
   },
 
   modalCard: {
     maxHeight: "70%",
-
     paddingHorizontal: 12,
-
     paddingTop: 12,
-
     paddingBottom: 20,
-
     borderTopLeftRadius: 18,
-
     borderTopRightRadius: 18,
-
     backgroundColor: COLORS.white,
   },
 
   modalHeader: {
     flexDirection: "row",
-
     alignItems: "center",
-
     justifyContent: "space-between",
-
     marginBottom: 10,
   },
 
   modalTitle: {
     fontSize: 14,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   modalSubtitle: {
     marginTop: 2,
-
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
   modalClose: {
     width: 30,
-
     height: 30,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: COLORS.light,
   },
 
@@ -1531,29 +1245,19 @@ const styles = StyleSheet.create({
 
   driverOption: {
     minHeight: 48,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     paddingHorizontal: 10,
-
     paddingVertical: 7,
-
     marginBottom: 6,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
   },
 
   driverOptionSelected: {
     borderColor: COLORS.secondary,
-
     backgroundColor: "#E5F1F2",
   },
 
@@ -1563,35 +1267,25 @@ const styles = StyleSheet.create({
 
   driverOptionTitle: {
     fontSize: 10,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   driverOptionSubtitle: {
     marginTop: 2,
-
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
   radioOuter: {
     width: 17,
-
     height: 17,
-
     marginLeft: 8,
-
     alignItems: "center",
-
     justifyContent: "center",
 
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     borderRadius: 9,
   },
 
@@ -1601,11 +1295,8 @@ const styles = StyleSheet.create({
 
   radioInner: {
     width: 9,
-
     height: 9,
-
     borderRadius: 5,
-
     backgroundColor: COLORS.secondary,
   },
 });

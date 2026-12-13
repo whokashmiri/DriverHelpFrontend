@@ -33,7 +33,6 @@ export async function getMyDashboardStats() {
     await api.get<MyDashboardStatsResponse>(
       "/stats/me/dashboard",
     );
-
   return response.data;
 }
 
@@ -42,7 +41,6 @@ export async function getSupervisorDashboardStats() {
     await api.get<SupervisorDashboardStatsResponse>(
       "/stats/dashboard",
     );
-
   return response.data;
 }
 
@@ -104,6 +102,5 @@ export async function getDriverStats(
         },
       },
     );
-
   return response.data;
 }

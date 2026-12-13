@@ -11,38 +11,24 @@ import {
 
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-
 import { AppScreen } from "../../components/AppScreen";
-
 import { getMyDashboardStats } from "../../api/statsApi";
-
 import { useAuth } from "../../hooks/useAuth";
-
 import { useLanguage } from "../../context/LanguageContext";
-
 import type { MyDashboardStatsResponse } from "../../types/stats";
-
 import { formatDuration, getErrorMessage } from "../../utils";
 
 export default function StatsScreen() {
   const { t } = useTranslation();
-
   const { user } = useAuth();
-
   const { language, setLanguage } = useLanguage();
-
   const [data, setData] = useState<MyDashboardStatsResponse | null>(null);
-
   const [isLoading, setIsLoading] = useState(true);
-
   const [error, setError] = useState<string | null>(null);
-
   const loadStats = useCallback(async () => {
     try {
       setError(null);
-
       const response = await getMyDashboardStats();
-
       setData(response);
     } catch (err) {
       setError(
@@ -123,10 +109,8 @@ function PeriodCard({
   return (
     <View style={styles.card}>
       <Text style={styles.cardTitle}>{title}</Text>
-
       <View style={styles.statsRow}>
         <StatValue label={t("stats.orders", "Orders")} value={String(orders)} />
-
         <StatValue
           label={t("stats.delivered", "Delivered")}
           value={String(delivered)}
@@ -150,7 +134,6 @@ function StatValue({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.statItem}>
       <Text style={styles.statValue}>{value}</Text>
-
       <Text style={styles.statLabel}>{label}</Text>
     </View>
   );

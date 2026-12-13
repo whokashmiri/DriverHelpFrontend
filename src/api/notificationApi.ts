@@ -8,7 +8,6 @@ export async function registerPushToken(
     "/notifications/token",
     { token },
   );
-
   return response.data;
 }
 
@@ -21,6 +20,5 @@ export async function unregisterPushToken(
       data: { token },
     },
   );
-
   return response.data;
 }

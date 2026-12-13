@@ -32,6 +32,7 @@ export default function SupervisorLayout() {
       <Stack.Screen name="orders" />
       <Stack.Screen name="live-map" />
       <Stack.Screen name="stats" />
+      <Stack.Screen name="issues" />
       <Stack.Screen name="profile" />
     </Stack>
   );

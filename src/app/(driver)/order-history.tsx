@@ -11,38 +11,24 @@ import {
 
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-
 import { AppScreen } from "../../components/AppScreen";
-
 import { getMyOrders } from "../../api/orderApi";
-
 import { useAuth } from "../../hooks/useAuth";
-
 import { useLanguage } from "../../context/LanguageContext";
-
 import type { Order } from "../../types/order";
-
 import { formatDateTime, formatDuration, getErrorMessage } from "../../utils";
 
 export default function OrderHistoryScreen() {
   const { t } = useTranslation();
-
   const { user } = useAuth();
-
   const { language, setLanguage } = useLanguage();
-
   const [orders, setOrders] = useState<Order[]>([]);
-
   const [isLoading, setIsLoading] = useState(true);
-
   const [error, setError] = useState<string | null>(null);
-
   const loadOrders = useCallback(async () => {
     try {
       setError(null);
-
       const response = await getMyOrders();
-
       setOrders(response.orders);
     } catch (err) {
       setError(

@@ -2,6 +2,7 @@ import {
   FileText,
   LayoutDashboard,
   MoreVertical,
+  TriangleAlert,
   Truck,
   UserRound,
   X,
@@ -59,6 +60,8 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
     () => ({
       profile: isArabic ? "الملف الشخصي" : "Profile",
 
+      submitIssue: isArabic ? "إرسال بلاغ" : "Submit Issue",
+
       terms: isArabic ? "الشروط والأحكام" : "Terms & Conditions",
 
       english: "EN",
@@ -105,6 +108,12 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
     router.replace("/(supervisor)");
   };
 
+  const handleSubmitIssuePress = () => {
+    closeMenu();
+
+    router.push("/submit-issue");
+  };
+
   const handleTermsPress = () => {
     closeMenu();
 
@@ -116,9 +125,7 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
       <View style={styles.container}>
         <View style={styles.brandContainer}>
           <Text style={styles.brand}>{t("common.name", "Spark Go")}</Text>
-           <Text style={styles.version}>
-    v{appVersion} ({buildVersion})
-  </Text>
+           <Text style={styles.version}>v{appVersion} ({buildVersion})</Text>
         </View>
         <View style={styles.actions}>
           {canSwitchMode && (
@@ -237,6 +244,9 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
                         {user.name}
                       </Text>
                     )}
+                     {/* {!!user.role && (
+                      <Text style={styles.roleText}>{user.role}</Text>
+                    )} */}
 
                     {!!user.iqamaId && (
                       <Text style={styles.userSubText} numberOfLines={1}>
@@ -244,9 +254,7 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
                       </Text>
                     )}
 
-                    {!!user.role && (
-                      <Text style={styles.roleText}>{user.role}</Text>
-                    )}
+                   
                   </View>
                 </View>
 
@@ -258,10 +266,22 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
                   activeOpacity={0.7}
                 >
                   <View style={styles.menuIcon}>
-                    <UserRound size={18} color={COLORS.secondary} />
+                    <UserRound size={12} color={COLORS.secondary} />
                   </View>
 
                   <Text style={styles.menuItemText}>{labels.profile}</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.menuItem}
+                  onPress={handleSubmitIssuePress}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.menuIcon}>
+                    <TriangleAlert size={12} color={COLORS.secondary} />
+                  </View>
+
+                  <Text style={styles.menuItemText}>{labels.submitIssue}</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -272,7 +292,7 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
               activeOpacity={0.7}
             >
               <View style={styles.menuIcon}>
-                <FileText size={18} color={COLORS.secondary} />
+                <FileText size={12} color={COLORS.secondary} />
               </View>
 
               <Text style={styles.menuItemText}>{labels.terms}</Text>
@@ -287,17 +307,12 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
 const styles = StyleSheet.create({
   container: {
     height: 58,
-
     paddingHorizontal: 16,
-
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-
     backgroundColor: COLORS.white,
-
     borderBottomWidth: StyleSheet.hairlineWidth,
-
     borderBottomColor: "#D3D8D8",
   },
 
@@ -310,9 +325,7 @@ const styles = StyleSheet.create({
   brand: {
     fontSize: 15,
     fontWeight: "900",
-
     color: COLORS.primary,
-
     letterSpacing: 1.3,
   },
   version: {
@@ -331,24 +344,19 @@ const styles = StyleSheet.create({
   languageToggle: {
     flexDirection: "row",
     alignItems: "center",
-
     padding: 2,
     gap: 2,
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
   },
 
   languageButton: {
     minWidth: 30,
     height: 28,
-
     paddingHorizontal: 6,
 
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 7,
   },
 
@@ -359,7 +367,6 @@ const styles = StyleSheet.create({
   languageText: {
     fontSize: 11,
     fontWeight: "700",
-
     color: COLORS.secondary,
   },
 
@@ -370,12 +377,9 @@ const styles = StyleSheet.create({
   menuButton: {
     width: 36,
     height: 36,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
   },
 
@@ -387,34 +391,23 @@ const styles = StyleSheet.create({
 
   menu: {
     position: "absolute",
-
-    top: 54,
-
-    width: 270,
-
+    top: 70,
+    width: 250,
     padding: 14,
-
     borderRadius: 16,
-
     backgroundColor: COLORS.white,
-
     shadowColor: COLORS.black,
-
     shadowOpacity: 0.14,
     shadowRadius: 16,
-
     shadowOffset: {
       width: 0,
       height: 6,
     },
-
     elevation: 8,
   },
-
   menuRight: {
     right: 12,
   },
-
   menuLeft: {
     left: 12,
   },
@@ -423,35 +416,28 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-
-    marginBottom: 8,
+    marginBottom: 3,
   },
 
   menuTitle: {
-    fontSize: 17,
-    fontWeight: "900",
-
+    fontSize: 15,
+    fontWeight: "700",
     color: COLORS.primary,
-
     letterSpacing: 0.8,
   },
 
   closeButton: {
     width: 32,
     height: 32,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: COLORS.light,
   },
 
   userBlock: {
     flexDirection: "row",
     alignItems: "center",
-
     paddingVertical: 10,
     paddingHorizontal: 3,
   },
@@ -459,16 +445,11 @@ const styles = StyleSheet.create({
   avatar: {
     width: 40,
     height: 40,
-
     borderRadius: 20,
-
     alignItems: "center",
     justifyContent: "center",
-
     backgroundColor: COLORS.light,
-
     marginRight: 10,
-
     borderWidth: 1,
     borderColor: "#D4DEDE",
   },
@@ -480,82 +461,61 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 14,
     fontWeight: "800",
-
     color: COLORS.black,
   },
 
   userSubText: {
     marginTop: 2,
-
     fontSize: 12,
-
     color: COLORS.secondary,
   },
 
   roleText: {
     marginTop: 2,
-
     fontSize: 10,
     fontWeight: "700",
-
     color: COLORS.primary,
-
     textTransform: "capitalize",
   },
 
   divider: {
     height: StyleSheet.hairlineWidth,
-
     backgroundColor: "#D8DEDE",
-
     marginVertical: 5,
   },
 
   menuItem: {
-    minHeight: 46,
-
+    minHeight: 35,
     flexDirection: "row",
     alignItems: "center",
-
     gap: 10,
-
     paddingHorizontal: 8,
-
     borderRadius: 10,
   },
 
   menuIcon: {
     width: 30,
     height: 30,
-
     borderRadius: 8,
-
     alignItems: "center",
     justifyContent: "center",
-
     backgroundColor: COLORS.light,
   },
 
   menuItemText: {
     flex: 1,
-
-    fontSize: 13,
-    fontWeight: "700",
-
+    fontSize: 12,
+    fontWeight: "500",
     color: COLORS.black,
   },
 
   modeSwitch: {
     minHeight: 56,
-
     marginVertical: 6,
-
     paddingHorizontal: 10,
     paddingVertical: 8,
-
     flexDirection: "row",
     alignItems: "center",
-
     borderRadius: 12,
   },
 
@@ -570,14 +530,10 @@ const styles = StyleSheet.create({
   modeSwitchIcon: {
     width: 34,
     height: 34,
-
     marginRight: 9,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 9,
-
     backgroundColor: "rgba(255,255,255,0.14)",
   },
 
@@ -588,28 +544,21 @@ const styles = StyleSheet.create({
   modeSwitchTitle: {
     fontSize: 12,
     fontWeight: "900",
-
     color: COLORS.white,
   },
 
   modeSwitchSubtitle: {
     marginTop: 2,
-
     fontSize: 8,
-
     color: "rgba(255,255,255,0.78)",
   },
 
   headerModeToggle: {
     height: 34,
-
     paddingHorizontal: 9,
-
     flexDirection: "row",
     alignItems: "center",
-
     gap: 5,
-
     borderRadius: 9,
   },
 
@@ -624,7 +573,6 @@ const styles = StyleSheet.create({
   headerModeToggleText: {
     fontSize: 10,
     fontWeight: "800",
-
     color: COLORS.white,
   },
 });

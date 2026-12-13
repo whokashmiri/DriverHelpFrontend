@@ -14,21 +14,13 @@ import {
 } from "react-native";
 
 import { Bike, Camera, Car, PersonStanding, X, LocateFixed, MapPin } from "lucide-react-native";
-
 import * as ImagePicker from "expo-image-picker";
-
 import { router, useFocusEffect } from "expo-router";
-
 import { useTranslation } from "react-i18next";
-
 import { createDriver, getMyDrivers } from "../../api/driverApi";
-
 import { AppScreen } from "../../components/AppScreen";
-
 import { useLanguage } from "../../context/LanguageContext";
-
 import type { Driver, VehicleType } from "../../types/driver";
-
 import { getActiveShift } from "../../api/shiftApi";
 import { useSupervisorLiveRefresh } from "../../hooks/useSupervisorLiveRefresh";
 import { getErrorMessage } from "../../utils";
@@ -41,13 +33,10 @@ const COLORS = {
   primary: "#07393C",
   secondary: "#2C666E",
   white: "#FFFFFF",
-
   border: "#CAD4D4",
   muted: "#667577",
-
   error: "#B91C1C",
   errorBackground: "#FDECEC",
-
   success: "#166534",
   successBackground: "#EAF7EE",
 };
@@ -97,41 +86,28 @@ type DriverListRow = Omit<Driver, "role"> & {
 
 export default function DriversScreen() {
   const { t } = useTranslation();
-
   const { language } = useLanguage();
   const { user } = useAuth();
   const [drivers, setDrivers] = useState<Driver[]>([]);
-
   const [name, setName] = useState("");
-
   const [shortName, setShortName] = useState("");
-
   const [iqamaId, setIqamaId] = useState("");
-
   const [phone, setPhone] = useState("");
   const [vehiclePlateNumber, setVehiclePlateNumber] = useState("");
   const [accommodationAddress, setAccommodationAddress] = useState("");
   const [accommodationCoords, setAccommodationCoords] = useState<[number, number] | null>(null);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
-
   const [password, setPassword] = useState("");
-
   const [vehicleType, setVehicleType] = useState<VehicleType>("car");
-
   const [profilePictureUri, setProfilePictureUri] = useState<string | null>(
     null,
   );
 
   const [isLoading, setIsLoading] = useState(true);
-
   const [supervisorIsWorking, setSupervisorIsWorking] = useState(false);
-
   const [isCreating, setIsCreating] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
-
   const isArabic = language === "ar";
-
   const textAlign = isArabic ? "right" : "left";
 
   /*
@@ -193,11 +169,8 @@ export default function DriversScreen() {
 
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
-
         allowsEditing: true,
-
         aspect: [1, 1],
-
         quality: 0.8,
       });
 
@@ -256,11 +229,8 @@ export default function DriversScreen() {
    */
   const handleCreate = async () => {
     const cleanName = name.trim();
-
     const cleanShortName = shortName.trim();
-
     const cleanIqamaId = iqamaId.trim();
-
     const cleanPhone = phone.trim();
     const cleanPlate = normalizePlate(vehiclePlateNumber);
     if (cleanPlate && !/^[A-Z0-9]{6}$/.test(cleanPlate)) {
@@ -292,24 +262,15 @@ export default function DriversScreen() {
 
     try {
       setIsCreating(true);
-
       setError(null);
-
       await createDriver({
         name: cleanName,
-
         shortName: cleanShortName || undefined,
-
         iqamaId: cleanIqamaId,
-
         password,
-
         phone: cleanPhone || undefined,
-
         vehicleType,
-
         vehiclePlateNumber: cleanPlate || null,
-
         accommodation: {
           address: accommodationAddress.trim() || null,
           location: accommodationCoords
@@ -321,22 +282,15 @@ export default function DriversScreen() {
       });
 
       setName("");
-
       setShortName("");
-
       setIqamaId("");
-
       setPhone("");
       setVehiclePlateNumber("");
       setAccommodationAddress("");
       setAccommodationCoords(null);
-
       setPassword("");
-
       setVehicleType("car");
-
       setProfilePictureUri(null);
-
       await loadDrivers();
     } catch (err) {
       setError(
@@ -354,23 +308,14 @@ export default function DriversScreen() {
     supervisorIsWorking && user?.role === "supervisor"
       ? {
           _id: user.id,
-
           id: user.id,
-
           iqamaId: user.iqamaId,
-
           name: user.name,
-
           phone: user.phone ?? null,
-
           role: "supervisor",
-
           isActive: user.isActive,
-
           supervisor: null,
-
           workStatus: "working",
-
           isSupervisorSelf: true,
         }
       : null;
@@ -642,9 +587,7 @@ export default function DriversScreen() {
             disabled={isCreating}
             style={({ pressed }) => [
               styles.primaryButton,
-
               pressed && !isCreating && styles.primaryButtonPressed,
-
               isCreating && styles.primaryButtonDisabled,
             ]}
           >
@@ -853,9 +796,7 @@ function VehicleTypeSelector({
   disabled = false,
 }: {
   value: VehicleType;
-
   onChange: (value: VehicleType) => void;
-
   disabled?: boolean;
 }) {
   const { t } = useTranslation();
@@ -895,13 +836,9 @@ function VehicleRadio({
   onPress,
 }: {
   label: string;
-
   icon: typeof Car;
-
   selected: boolean;
-
   disabled: boolean;
-
   onPress: () => void;
 }) {
   return (
@@ -910,11 +847,8 @@ function VehicleRadio({
       onPress={onPress}
       style={({ pressed }) => [
         styles.vehicleOption,
-
         selected && styles.vehicleOptionSelected,
-
         pressed && !disabled && styles.buttonPressed,
-
         disabled && styles.vehicleOptionDisabled,
       ]}
     >
@@ -923,7 +857,6 @@ function VehicleRadio({
       <Text
         style={[
           styles.vehicleOptionText,
-
           selected && styles.vehicleOptionTextSelected,
         ]}
       >
@@ -939,21 +872,13 @@ function VehicleRadio({
 
 type FormFieldProps = {
   label: string;
-
   optional?: boolean;
-
   value: string;
-
   onChangeText: (value: string) => void;
-
   placeholder: string;
-
   keyboardType?: "default" | "number-pad" | "phone-pad";
-
   secureTextEntry?: boolean;
-
   textAlign: "left" | "right" | "center";
-
   editable?: boolean;
   maxLength?: number;
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
@@ -1050,31 +975,24 @@ function DriverVehicleIcon({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-
     backgroundColor: COLORS.light,
   },
 
   content: {
     paddingHorizontal: 10,
-
     paddingTop: 6,
-
     paddingBottom: 22,
   },
 
   backButton: {
     alignSelf: "flex-start",
-
     paddingVertical: 2,
-
     marginBottom: 4,
   },
 
   backText: {
     fontSize: 11,
-
     fontWeight: "700",
-
     color: COLORS.secondary,
   },
 
@@ -1084,19 +1002,14 @@ const styles = StyleSheet.create({
 
   title: {
     fontSize: 19,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   subtitle: {
     marginTop: 1,
-
     fontSize: 9,
-
     lineHeight: 13,
-
     color: COLORS.muted,
   },
 
@@ -1106,43 +1019,30 @@ const styles = StyleSheet.create({
 
   createCard: {
     padding: 10,
-
     borderRadius: 11,
-
     backgroundColor: COLORS.white,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     marginBottom: 10,
   },
 
   createHeader: {
     minHeight: 54,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     marginBottom: 7,
   },
 
   cardTitle: {
     fontSize: 14,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   cardSubtitle: {
     marginTop: 1,
-
     fontSize: 8,
-
     lineHeight: 12,
-
     color: COLORS.muted,
   },
 
@@ -1152,89 +1052,55 @@ const styles = StyleSheet.create({
 
   profileButton: {
     position: "relative",
-
     width: 50,
-
     height: 50,
-
     marginLeft: 10,
   },
 
   profilePlaceholder: {
     width: 50,
-
     height: 50,
-
     borderRadius: 25,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     backgroundColor: COLORS.light,
   },
 
   profileImage: {
     width: 50,
-
     height: 50,
-
     borderRadius: 25,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
   },
 
   cameraBadge: {
     position: "absolute",
-
     right: -2,
-
     bottom: -1,
-
     width: 20,
-
     height: 20,
-
     borderRadius: 10,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderWidth: 2,
-
     borderColor: COLORS.white,
-
     backgroundColor: COLORS.primary,
   },
 
   removePhotoButton: {
     position: "absolute",
-
     top: -3,
-
     right: -5,
-
     width: 19,
-
     height: 19,
-
     borderRadius: 10,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     backgroundColor: COLORS.white,
   },
 
@@ -1244,10 +1110,8 @@ const styles = StyleSheet.create({
 
   twoColumnRow: {
     flexDirection: "row",
-
     gap: 7,
   },
-
   flexField: {
     flex: 1,
   },
@@ -1258,51 +1122,33 @@ const styles = StyleSheet.create({
 
   labelRow: {
     minHeight: 14,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     justifyContent: "space-between",
-
     marginBottom: 3,
   },
 
   label: {
     flex: 1,
-
     fontSize: 8,
-
     fontWeight: "700",
-
     color: COLORS.primary,
   },
-
   optional: {
     fontSize: 6,
-
     fontWeight: "600",
-
     color: COLORS.muted,
   },
 
   input: {
     height: 33,
-
     paddingHorizontal: 8,
-
     paddingVertical: 0,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     borderRadius: 7,
-
     backgroundColor: COLORS.light,
-
     fontSize: 10,
-
     color: COLORS.black,
   },
 
@@ -1366,45 +1212,31 @@ const styles = StyleSheet.create({
 
   vehicleLabel: {
     marginBottom: 3,
-
     fontSize: 8,
-
     fontWeight: "700",
-
     color: COLORS.primary,
   },
 
   vehicleOptions: {
     flexDirection: "row",
-
     gap: 7,
   },
 
   vehicleOption: {
     flex: 1,
-
     height: 27,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     justifyContent: "center",
-
     gap: 4,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     borderRadius: 7,
-
     backgroundColor: COLORS.light,
   },
 
   vehicleOptionSelected: {
     borderColor: COLORS.primary,
-
     backgroundColor: COLORS.primary,
   },
 
@@ -1414,9 +1246,7 @@ const styles = StyleSheet.create({
 
   vehicleOptionText: {
     fontSize: 8,
-
     fontWeight: "800",
-
     color: COLORS.primary,
   },
 
@@ -1430,15 +1260,10 @@ const styles = StyleSheet.create({
 
   primaryButton: {
     height: 35,
-
     marginTop: 1,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 7,
-
     backgroundColor: COLORS.primary,
   },
 
@@ -1452,9 +1277,7 @@ const styles = StyleSheet.create({
 
   primaryButtonText: {
     color: COLORS.white,
-
     fontSize: 10,
-
     fontWeight: "800",
   },
 
@@ -1468,21 +1291,15 @@ const styles = StyleSheet.create({
 
   errorBox: {
     paddingHorizontal: 9,
-
     paddingVertical: 6,
-
     marginBottom: 8,
-
     borderRadius: 7,
-
     backgroundColor: COLORS.errorBackground,
   },
 
   errorText: {
     color: COLORS.error,
-
     fontSize: 8,
-
     lineHeight: 12,
   },
 
@@ -1492,83 +1309,58 @@ const styles = StyleSheet.create({
 
   listHeader: {
     flexDirection: "row",
-
     alignItems: "center",
-
     marginBottom: 5,
   },
 
   listTitle: {
     fontSize: 14,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   driverCount: {
     minWidth: 20,
-
     height: 20,
-
     marginLeft: 6,
-
     paddingHorizontal: 5,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 10,
-
     backgroundColor: COLORS.secondary,
   },
 
   driverCountText: {
     fontSize: 8,
-
     fontWeight: "900",
-
     color: COLORS.white,
   },
 
   loading: {
     paddingVertical: 18,
-
     alignItems: "center",
   },
 
   emptyCard: {
     padding: 12,
-
     borderRadius: 9,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     backgroundColor: COLORS.white,
-
     alignItems: "center",
   },
 
   emptyTitle: {
     fontSize: 11,
-
     fontWeight: "800",
-
     color: COLORS.primary,
   },
 
   emptyText: {
     marginTop: 2,
-
     fontSize: 8,
-
     lineHeight: 12,
-
     color: COLORS.muted,
-
     textAlign: "center",
   },
 
@@ -1578,21 +1370,13 @@ const styles = StyleSheet.create({
 
   driverCard: {
     minHeight: 57,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     paddingHorizontal: 8,
-
     paddingVertical: 6,
-
     borderRadius: 9,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     backgroundColor: COLORS.white,
   },
 
@@ -1602,103 +1386,72 @@ const styles = StyleSheet.create({
 
   driverAvatar: {
     width: 38,
-
     height: 38,
-
     borderRadius: 19,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     overflow: "hidden",
-
     backgroundColor: COLORS.light,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     marginRight: 7,
   },
 
   driverAvatarImage: {
     width: "100%",
-
     height: "100%",
   },
 
   driverInfo: {
     flex: 1,
-
     minWidth: 0,
-
     paddingRight: 5,
   },
 
   driverNameRow: {
     flexDirection: "row",
-
     alignItems: "center",
-
     gap: 5,
   },
 
   driverName: {
     flexShrink: 1,
-
     fontSize: 11,
-
     fontWeight: "900",
-
     color: COLORS.black,
   },
 
   driverFullName: {
     marginTop: 1,
-
     fontSize: 7,
-
     color: COLORS.muted,
   },
 
   driverSub: {
     marginTop: 1,
-
     fontSize: 8,
-
     color: COLORS.secondary,
   },
 
   driverPhone: {
     marginTop: 1,
-
     fontSize: 7,
-
     color: COLORS.muted,
   },
 
   vehicleMiniBadge: {
     flexDirection: "row",
-
     alignItems: "center",
-
     gap: 3,
-
     paddingHorizontal: 5,
-
     paddingVertical: 2,
-
     borderRadius: 999,
-
     backgroundColor: COLORS.light,
   },
 
   driverVehicle: {
     fontSize: 6,
-
     fontWeight: "800",
-
     color: COLORS.secondary,
   },
 
@@ -1708,9 +1461,7 @@ const styles = StyleSheet.create({
 
   statusBadge: {
     paddingHorizontal: 6,
-
     paddingVertical: 3,
-
     borderRadius: 999,
   },
 
@@ -1724,7 +1475,6 @@ const styles = StyleSheet.create({
 
   statusText: {
     fontSize: 7,
-
     fontWeight: "800",
   },
 
@@ -1739,16 +1489,13 @@ const styles = StyleSheet.create({
   workingMiniBadge: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-
     borderRadius: 999,
-
     backgroundColor: COLORS.successBackground,
   },
 
   workingMiniText: {
     fontSize: 6,
     fontWeight: "800",
-
     color: COLORS.success,
   },
 });

@@ -48,11 +48,8 @@ export async function createPickupOrder(params: CreatePickupOrderPayload) {
     params.pickupPhoto.uri,
     {
       httpMethod: "POST",
-
       uploadType: FileSystem.FileSystemUploadType.MULTIPART,
-
       fieldName: "pickupPhoto",
-
       mimeType: "image/jpeg",
 
       parameters: {
@@ -88,7 +85,6 @@ export async function createPickupOrder(params: CreatePickupOrderPayload) {
   if (response.status < 200 || response.status >= 300) {
     throw new Error(data?.message || "Unable to create pickup order");
   }
-
   return data;
 }
 
@@ -106,13 +102,9 @@ export async function completeOrderDelivery(
     params.deliveryPhoto.uri,
     {
       httpMethod: "PATCH",
-
       uploadType: FileSystem.FileSystemUploadType.MULTIPART,
-
       fieldName: "deliveryPhoto",
-
       mimeType: "image/jpeg",
-
       parameters: {
         deliveryTime: params.deliveryPhoto.time.toISOString(),
       },
@@ -140,13 +132,11 @@ export async function completeOrderDelivery(
   if (response.status < 200 || response.status >= 300) {
     throw new Error(data?.message || "Unable to complete delivery");
   }
-
   return data;
 }
 
 export async function cancelOrder(params: CancelOrderPayload) {
   const formData = new FormData();
-
   formData.append("cancellationReason", params.cancellationReason);
 
   if (params.cancellationNotes?.trim()) {
@@ -190,31 +180,26 @@ export async function cancelOrder(params: CancelOrderPayload) {
 
 export async function getActiveOrder() {
   const response = await api.get<ActiveOrderResponse>("/orders/active");
-
   return response.data;
 }
 
 export async function getMyOrders() {
   const response = await api.get<OrdersResponse>("/orders/my");
-
   return response.data;
 }
 
 export async function getOrderById(orderId: string) {
   const response = await api.get<OrderResponse>(`/orders/${orderId}`);
-
   return response.data;
 }
 
 export async function deleteOrder(orderId: string) {
   const response = await api.delete<DeleteOrderResponse>(`/orders/${orderId}`);
-
   return response.data;
 }
 
 export async function getSupervisorActiveOrders() {
   const response = await api.get<OrdersResponse>("/orders/supervisor/active");
-
   return response.data;
 }
 

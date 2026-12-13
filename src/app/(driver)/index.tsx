@@ -17,13 +17,9 @@ import {
 
 import * as ImagePicker from "expo-image-picker";
 import { Camera } from "expo-camera";
-
 import { useFocusEffect } from "expo-router";
-
 import { useTranslation } from "react-i18next";
-
 import { ImagePlus, Pencil, Trash2, X } from "lucide-react-native";
-
 import { AppScreen } from "../../components/AppScreen";
 import DriverCamera, { type DriverCameraPhoto } from "../../components/DriverCamera";
 
@@ -70,19 +66,15 @@ const COLORS = {
   primary: "#07393C",
   secondary: "#2C666E",
   white: "#FFFFFF",
-
   border: "#CAD4D4",
   muted: "#667577",
-
   error: "#B91C1C",
   errorBackground: "#FDECEC",
-
   success: "#166534",
   successLight: "#EAF7EE",
 };
 
 type DriverTabName = "home" | "orders" | "shifts" | "stats";
-
 type DateFilter = "today" | "7days" | "30days" | "all";
 
 type OrderStatusFilter = "all" | "delivered" | "cancelled";
@@ -129,13 +121,9 @@ function getFriendlyOrderError(error: unknown, fallback: string) {
 
 export default function DriverHomeScreen() {
   const { t } = useTranslation();
-
   const { user } = useAuth();
-
   const DAILY_DELIVERY_TARGET =
   user?.vehicleType === "car" ? 17 : 14;
-
-
   const { language } = useLanguage();
 
   
@@ -226,11 +214,6 @@ const requireAlwaysLocation = useCallback(async () => {
   }
 }, [t]);
 
-/*
- * During a shift, check again whenever the app returns
- * to the foreground, because the driver can change the
- * permission in Settings at any time.
- */
 useEffect(() => {
   if (!isWorking || !isShiftReady) {
     return;
@@ -273,49 +256,30 @@ const canEndShift =
   Number.isFinite(shiftElapsedSeconds) &&
   shiftElapsedSeconds >= MIN_SHIFT_SECONDS;
 
-
-  /*
-   * A driver can hold several active deliveries
-   * (pickup photo taken, delivery photo pending).
-   */
   const [activeOrders, setActiveOrders] = useState<Order[]>([]);
-
   const [orders, setOrders] = useState<Order[]>([]);
-
   const [shifts, setShifts] = useState<DriverShift[]>([]);
-
   const [orderStatusFilter, setOrderStatusFilter] =
     useState<OrderStatusFilter>("all");
 
   const [stats, setStats] = useState<MyDashboardStatsResponse | null>(null);
-
   const [tab, setTab] = useState<DriverTabName>("home");
-
   const [cancelOrderVisible, setCancelOrderVisible] = useState(false);
-
   const [cancellationReason, setCancellationReason] =
     useState<OrderCancellationReason | null>(null);
-
   const [cancellationNotes, setCancellationNotes] = useState("");
-
   const [cancellationPhotos, setCancellationPhotos] = useState<
     OrderPhotoInput[]
   >([]);
 
   const [cancelOrderId, setCancelOrderId] = useState<string | null>(null);
-
   const [isCancellingOrder, setIsCancellingOrder] = useState(false);
-
   const [isPreparingCancellationPhotos, setIsPreparingCancellationPhotos] =
     useState(false);
-
   const [orderFilter, setOrderFilter] = useState<DateFilter>("today");
-
   const [shiftFilter, setShiftFilter] = useState<DateFilter>("today");
-
   // Pickup photo for the order currently being created.
   const [pickupPhoto, setPickupPhoto] = useState<OrderPhotoInput | null>(null);
-
   // Delivery photo being uploaded, and which order it belongs to.
   const [deliveryPhoto, setDeliveryPhoto] = useState<OrderPhotoInput | null>(
     null,
@@ -324,15 +288,10 @@ const canEndShift =
   const [deliveringOrderId, setDeliveringOrderId] = useState<string | null>(
     null,
   );
-
   const [orderNotes, setOrderNotes] = useState("");
-
   const [notesExpanded, setNotesExpanded] = useState(false);
-
   const [uploadingPickup, setUploadingPickup] = useState(false);
-
   const [uploadingDelivery, setUploadingDelivery] = useState(false);
-
   const [orderElapsedSeconds, setOrderElapsedSeconds] = useState(0);
   const [finishShiftVisible, setFinishShiftVisible] = useState(false);
 
@@ -342,15 +301,10 @@ const canEndShift =
 
 const [todayDelivered, setTodayDelivered] = useState<number | null>(null);
 const [checkingShiftEnd, setCheckingShiftEnd] = useState(false);
-
   const [isLoadingOrder, setIsLoadingOrder] = useState(true);
-
   const [orderError, setOrderError] = useState<string | null>(null);
-
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
-
   const cameraOpeningRef = useRef(false);
-
   const [isOpeningCamera, setIsOpeningCamera] = useState(false);
   const [cameraType, setCameraType] = useState<"pickup" | "delivery" | null>(null);
   const [cameraOrderId, setCameraOrderId] = useState<string | null>(null);
@@ -363,7 +317,6 @@ const [checkingShiftEnd, setCheckingShiftEnd] = useState(false);
    */
   const fetchActiveOrders = useCallback(async () => {
     const response = await getActiveOrder();
-
     const list = Array.isArray(response.orders)
       ? response.orders
       : response.order
@@ -375,24 +328,14 @@ const [checkingShiftEnd, setCheckingShiftEnd] = useState(false);
     );
   }, []);
 
-  /*
-   * After a failed pickup upload, the server may still
-   * have created the order (e.g. response timed out).
-   * Reload active orders and check for one whose pickup
-   * time matches the captured photo.
-   */
   const recoverPickupOrder = useCallback(
     async (capturedPhoto: OrderPhotoInput) => {
       try {
         const list = await fetchActiveOrders();
-
         setActiveOrders(list);
-
         const capturedTime = capturedPhoto.time.getTime();
-
         return list.some((order) => {
           const pickupTime = new Date(order.pickupTime).getTime();
-
           return (
             Number.isFinite(pickupTime) &&
             Math.abs(pickupTime - capturedTime) < 1000
@@ -400,7 +343,6 @@ const [checkingShiftEnd, setCheckingShiftEnd] = useState(false);
         });
       } catch (error) {
         console.error("[ORDER] Failed to recover active order:", error);
-
         return false;
       }
     },
@@ -414,11 +356,8 @@ const loadOrders = useCallback(async () => {
   try {
     // Load active orders independently
     const list = await fetchActiveOrders();
-
     setActiveOrders(list);
-
     console.log("[ORDER] Active orders loaded:", list.length);
-
     setOrderError(null);
   } catch (error) {
     console.error(
@@ -440,7 +379,6 @@ const loadOrders = useCallback(async () => {
   try {
     // Order history failure must not block delivery
     const ordersResponse = await getMyOrders();
-
     setOrders(ordersResponse.orders ?? []);
   } catch (error) {
     console.error(
@@ -456,7 +394,6 @@ const loadOrders = useCallback(async () => {
   const loadShifts = useCallback(async () => {
     try {
       const response = await getMyShifts();
-
       setShifts(response.shifts ?? []);
     } catch (error) {
       setOrderError(
@@ -468,7 +405,6 @@ const loadOrders = useCallback(async () => {
   const loadStats = useCallback(async () => {
     try {
       const response = await getMyDashboardStats();
-
       setStats(response);
     } catch (error) {
       setOrderError(
@@ -516,14 +452,11 @@ const loadOrders = useCallback(async () => {
         0,
         Math.floor((Date.now() - pickupStart) / 1000),
       );
-
       setOrderElapsedSeconds(elapsed);
     };
 
     updateTimer();
-
     const interval = setInterval(updateTimer, 1000);
-
     return () => {
       clearInterval(interval);
     };
@@ -568,11 +501,8 @@ const loadOrders = useCallback(async () => {
 
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes:  ["images"],
-
         allowsMultipleSelection: true,
-
         selectionLimit: remaining,
-
         quality: 1,
       });
 
@@ -588,9 +518,7 @@ const loadOrders = useCallback(async () => {
       }
 
       setIsPreparingCancellationPhotos(true);
-
       const captureTime = new Date();
-
       const compressedUris = await compressOrderImages(
         assets.map((asset) => asset.uri),
         "cancellation",
@@ -627,10 +555,7 @@ const handleEndShift = async () => {
   try {
     setCheckingShiftEnd(true);
     setTodayDelivered(null);
-
-    // Get today's completed deliveries from the backend.
     const response = await getMyDashboardStats();
-
     const delivered = response.stats.today.orders.delivered;
 
     if (!Number.isFinite(delivered)) {
@@ -729,8 +654,7 @@ const handleEndShift = async () => {
     setIsOpeningCamera(false);
   };
 
-  // DriverCamera returns an already resized and compressed JPEG.
-  // Do not compress it again before uploading.
+
   const handleCameraPhotoReady = (photo: DriverCameraPhoto) => {
     const type = cameraType;
     const targetOrderId = cameraOrderId;
@@ -789,17 +713,13 @@ const handleEndShift = async () => {
       });
 
       const createdOrder = response.order;
-
       // Newest active delivery first.
       setActiveOrders((current) => [
         createdOrder,
-
         ...current.filter((order) => order._id !== createdOrder._id),
       ]);
-
       setOrders((current) => [
         createdOrder,
-
         ...current.filter((order) => order._id !== createdOrder._id),
       ]);
 
@@ -852,19 +772,10 @@ const handleEndShift = async () => {
 
         ...current.filter((order) => order._id !== completedOrder._id),
       ]);
-
-      /*
-       * Only remove the active order after
-       * the backend confirms delivery.
-       */
       setActiveOrders((current) =>
         current.filter((order) => order._id !== orderId),
       );
     } catch (error) {
-      /*
-       * Backend never completed the order;
-       * keep it active and show the error.
-       */
       setOrderError(
         getFriendlyOrderError(
           error,
@@ -886,7 +797,6 @@ const handleEndShift = async () => {
   };
 
   const isArabic = language === "ar";
-
   const removeCancellationPhoto = (index: number) => {
     setCancellationPhotos((current) =>
       current.filter((_, photoIndex) => photoIndex !== index),
@@ -899,13 +809,9 @@ const handleEndShift = async () => {
     }
 
     setCancelOrderId(orderId);
-
     setCancellationReason(null);
-
     setCancellationNotes("");
-
     setCancellationPhotos([]);
-
     setCancelOrderVisible(true);
   };
 
@@ -919,7 +825,6 @@ const handleEndShift = async () => {
 
   const handleCancelOrder = async () => {
     const orderId = cancelOrderId;
-
     if (!orderId || !activeOrders.some((order) => order._id === orderId)) {
       return;
     }
@@ -928,7 +833,6 @@ const handleEndShift = async () => {
       setOrderError(
         t("orders.cancelReasonRequired", "Select a cancellation reason"),
       );
-
       return;
     }
 
@@ -955,39 +859,27 @@ const handleEndShift = async () => {
       setIsCancellingOrder(true);
 
       setOrderError(null);
-
       const response = await cancelOrder({
         orderId,
-
         cancellationReason,
-
         cancellationNotes: cancellationNotes.trim() || undefined,
-
         cancellationPhotos,
-
         cancelledAt: new Date(),
       });
 
       const cancelledOrder = response.order;
-
       setOrders((current) => [
         cancelledOrder,
-
         ...current.filter((order) => order._id !== cancelledOrder._id),
       ]);
-
       setActiveOrders((current) =>
         current.filter((order) => order._id !== orderId),
       );
 
       setCancelOrderId(null);
-
       setCancellationReason(null);
-
       setCancellationNotes("");
-
       setCancellationPhotos([]);
-
       setCancelOrderVisible(false);
     } catch (error) {
       setOrderError(
@@ -1171,24 +1063,18 @@ function filterByDate<T>(
   if (filter === "all") {
     return items;
   }
-
   const now = new Date();
-
   const start = new Date(now);
-
   if (filter === "today") {
     start.setHours(0, 0, 0, 0);
   }
-
   if (filter === "7days") {
     start.setDate(now.getDate() - 6);
-
     start.setHours(0, 0, 0, 0);
   }
 
   if (filter === "30days") {
     start.setDate(now.getDate() - 29);
-
     start.setHours(0, 0, 0, 0);
   }
 
@@ -1198,13 +1084,10 @@ function filterByDate<T>(
     if (!rawDate) {
       return false;
     }
-
     const date = new Date(rawDate);
-
     if (Number.isNaN(date.getTime())) {
       return false;
     }
-
     return date >= start && date <= now;
   });
 }
@@ -1214,11 +1097,9 @@ function DateFilterBar({
   onChange,
 }: {
   value: DateFilter;
-
   onChange: (value: DateFilter) => void;
 }) {
   const { t } = useTranslation();
-
   const options: {
     key: DateFilter;
     label: string;
@@ -1227,17 +1108,14 @@ function DateFilterBar({
       key: "today",
       label: t("filters.today", "Today"),
     },
-
     {
       key: "7days",
       label: t("filters.sevenDays", "7 Days"),
     },
-
     {
       key: "30days",
       label: t("filters.thirtyDays", "30 Days"),
     },
-
     {
       key: "all",
       label: t("filters.all", "All"),
@@ -1255,16 +1133,13 @@ function DateFilterBar({
             onPress={() => onChange(option.key)}
             style={({ pressed }) => [
               styles.dateFilterButton,
-
               active && styles.dateFilterButtonActive,
-
               pressed && styles.dateFilterButtonPressed,
             ]}
           >
             <Text
               style={[
                 styles.dateFilterText,
-
                 active && styles.dateFilterTextActive,
               ]}
             >
@@ -1302,32 +1177,20 @@ function InlineOrderCreator({
 
   /** Another order is uploading; lock this card's actions. */
   busy?: boolean;
-
   pickupPhoto: OrderPhotoInput | null;
-
   deliveryPhoto: OrderPhotoInput | null;
-
   elapsedSeconds: number;
-
   notes: string;
-
   setNotes: (value: string) => void;
-
   notesExpanded: boolean;
-
   setNotesExpanded: (value: boolean) => void;
-
   uploadingPickup: boolean;
   isOpeningCamera: boolean;
   onDismissError: () => void;
   uploadingDelivery: boolean;
-
   isWorking: boolean;
-
   error: string | null;
-
   onPickup: () => void;
-
   onDelivery: () => void;
 }) {
   const { t } = useTranslation();
@@ -1375,9 +1238,7 @@ function InlineOrderCreator({
               disabled={isBusy}
               style={({ pressed }) => [
                 styles.orderMenuButton,
-
                 pressed && !isBusy && styles.buttonPressed,
-
                 isBusy && styles.compactPhotoDisabled,
               ]}
             >
@@ -1401,7 +1262,6 @@ function InlineOrderCreator({
 
         <View style={styles.photoConnector}>
           <View style={styles.photoConnectorLine} />
-
           <Text style={styles.photoConnectorText}>→</Text>
         </View>
 
@@ -1426,7 +1286,6 @@ function InlineOrderCreator({
             maxLength={500}
             style={[styles.notesInput, activeOrder && styles.notesInputLocked]}
           />
-
           <View style={styles.notesFooter}>
             {activeOrder ? (
               <Text style={styles.notesLockedText}>
@@ -1487,25 +1346,16 @@ function ActiveOrderCard({
   onCancelOrder,
 }: {
   order: Order;
-
   deliveryPhoto: OrderPhotoInput | null;
-
   uploadingDelivery: boolean;
-
   busy: boolean;
-
   isOpeningCamera: boolean;
-
   isWorking: boolean;
-
   onDelivery: () => void;
-
   onCancelOrder: () => void;
 }) {
   const [notesExpanded, setNotesExpanded] = useState(false);
-
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-
   const pickupStart = new Date(order.pickupTime).getTime();
 
   useEffect(() => {
@@ -1520,9 +1370,7 @@ function ActiveOrderCard({
       );
 
     update();
-
     const interval = setInterval(update, 1000);
-
     return () => clearInterval(interval);
   }, [pickupStart]);
 
@@ -1565,13 +1413,9 @@ function CompactPhotoButton({
   onPress,
 }: {
   title: string;
-
   photo: OrderPhotoInput | null;
-
   loading: boolean;
-
   disabled: boolean;
-
   onPress: () => void;
 }) {
   const { t } = useTranslation();
@@ -1581,9 +1425,7 @@ function CompactPhotoButton({
       disabled={disabled}
       style={({ pressed }) => [
         styles.compactPhotoButton,
-
         disabled && styles.compactPhotoDisabled,
-
         pressed && !disabled && styles.compactPhotoPressed,
       ]}
     >
@@ -1596,7 +1438,6 @@ function CompactPhotoButton({
               }}
               style={styles.compactPhotoImage}
             />
-
             {loading && (
               <View style={styles.photoUploadingOverlay}>
                 <ActivityIndicator size="small" color={COLORS.white} />
@@ -1612,7 +1453,6 @@ function CompactPhotoButton({
 
       <View style={styles.compactPhotoText}>
         <Text style={styles.compactPhotoTitle}>{title}</Text>
-
         <Text style={styles.compactPhotoStatus}>
           {loading
             ? t("orders.photoSaving", "Saving...")
@@ -1658,11 +1498,8 @@ function ShiftControl({
       disabled={loading || (isWorking && !canEndShift)}
       style={({ pressed }) => [
         styles.shiftButton,
-
         isWorking && styles.shiftButtonWorking,
-
         pressed && styles.shiftButtonPressed,
-
         (loading || (isWorking && !canEndShift)) &&
   styles.disabledButton,
       ]}
@@ -1672,7 +1509,6 @@ function ShiftControl({
       ) : (
         <>
           <View style={[styles.shiftDot, isWorking && styles.shiftDotActive]} />
-
           <View style={styles.shiftButtonContent}>
             <Text style={styles.shiftButtonTitle}>
               {isWorking
@@ -1706,7 +1542,6 @@ function FinishShiftModal({
   onFinish: () => void;
 }) {
   const { t } = useTranslation();
-
   const belowTarget =
     todayDelivered !== null &&
     todayDelivered < dailyTarget;
@@ -1723,11 +1558,9 @@ function FinishShiftModal({
           <View style={styles.finishShiftIcon}>
             <Text style={styles.finishShiftIconText}>✓</Text>
           </View>
-
           <Text style={styles.finishShiftTitle}>
             {t("shifts.finishTitle", "Finish your shift?")}
           </Text>
-
           <Text style={styles.finishShiftDescription}>
             {t(
               "shifts.finishDescription",
@@ -1824,27 +1657,16 @@ function CancelOrderModal({
   onConfirm,
 }: {
   visible: boolean;
-
   reason: OrderCancellationReason | null;
-
   notes: string;
-
   photos: OrderPhotoInput[];
-
   isCancelling: boolean;
-
   isPreparingPhotos: boolean;
-
   onReasonChange: (reason: OrderCancellationReason) => void;
-
   onNotesChange: (value: string) => void;
-
   onAddPhotos: () => void;
-
   onRemovePhoto: (index: number) => void;
-
   onClose: () => void;
-
   onConfirm: () => void;
 }) {
   const { t } = useTranslation();
@@ -2067,15 +1889,12 @@ function RecentOrders({
   setExpandedOrderId,
 }: {
   orders: Order[];
-
   language: "ar" | "en";
-
   expandedOrderId: string | null;
 
   setExpandedOrderId: (value: string | null) => void;
 }) {
   const { t } = useTranslation();
-
   const completedOrders = orders
     .filter((order) => order.status === "delivered")
     .slice(0, 5);
@@ -2185,32 +2004,20 @@ function OrdersPanel({
   setStatusFilter,
 }: {
   orders: Order[];
-
   activeOrderIds: string[];
-
   language: "ar" | "en";
-
   expandedOrderId: string | null;
-
   setExpandedOrderId: (value: string | null) => void;
-
   isLoading: boolean;
-
   filter: DateFilter;
-
   setFilter: (value: DateFilter) => void;
-
   statusFilter: OrderStatusFilter;
-
   setStatusFilter: (value: OrderStatusFilter) => void;
 }) {
   const { t } = useTranslation();
-
   const dateFilteredOrders = filterByDate(
     orders,
-
     (order) => order.pickupTime || order.createdAt,
-
     filter,
   );
 
@@ -2218,7 +2025,6 @@ function OrdersPanel({
     if (statusFilter === "all") {
       return true;
     }
-
     return order.status === statusFilter;
   });
 
@@ -2234,10 +2040,8 @@ function OrdersPanel({
     <View style={styles.panel}>
       <View style={styles.panelHeader}>
         <Text style={styles.panelTitle}>{t("driver.orders", "Orders")}</Text>
-
         <Text style={styles.resultCount}>{filteredOrders.length}</Text>
       </View>
-
       <DateFilterBar value={filter} onChange={setFilter} />
       <OrderStatusFilterBar value={statusFilter} onChange={setStatusFilter} />
 
@@ -2334,11 +2138,8 @@ function CompletedOrderRow({
   onToggle,
 }: {
   order: Order;
-
   language: "ar" | "en";
-
   expanded: boolean;
-
   onToggle: () => void;
 }) {
   const { t } = useTranslation();
@@ -2433,20 +2234,14 @@ function ShiftsPanel({
   setFilter,
 }: {
   shifts: DriverShift[];
-
   language: "ar" | "en";
-
   filter: DateFilter;
-
   setFilter: (value: DateFilter) => void;
 }) {
   const { t } = useTranslation();
-
   const filteredShifts = filterByDate(
     shifts,
-
     (shift) => shift.startedAt,
-
     filter,
   );
 
@@ -2459,9 +2254,7 @@ function ShiftsPanel({
 
         <Text style={styles.resultCount}>{filteredShifts.length}</Text>
       </View>
-
       <DateFilterBar value={filter} onChange={setFilter} />
-
       {filteredShifts.length === 0 ? (
         <Text style={styles.emptyText}>
           {t("shifts.emptyForPeriod", "No shifts found for this period")}
@@ -2478,7 +2271,6 @@ function ShiftsPanel({
             <Text style={styles.shiftHistoryText}>
               {formatDateTime(shift.startedAt, language)}
             </Text>
-
             <Text style={styles.shiftHistoryText}>
               {formatDuration(shift.durationSeconds ?? 0)}
             </Text>
@@ -2491,7 +2283,6 @@ function ShiftsPanel({
 
 function StatsPanel({ stats }: { stats: MyDashboardStatsResponse | null }) {
   const { t } = useTranslation();
-
   if (!stats) {
     return (
       <View style={styles.panelLoader}>
@@ -2505,25 +2296,20 @@ function StatsPanel({ stats }: { stats: MyDashboardStatsResponse | null }) {
       <Text style={styles.panelTitleStandalone}>
         {t("stats.title", "Statistics")}
       </Text>
-
       {(["today", "week", "month"] as const).map((period) => {
         const values = stats.stats[period];
-
         return (
           <View key={period} style={styles.statRow}>
             <Text style={styles.statTitle}>{t(`stats.${period}`, period)}</Text>
-
             <View style={styles.statValues}>
               <StatValue
                 value={values.orders.total}
                 label={t("stats.orders", "Orders")}
               />
-
               <StatValue
                 value={values.orders.delivered}
                 label={t("stats.delivered", "Delivered")}
               />
-
               <StatValue
                 value={formatDuration(values.work.totalSeconds)}
                 label={t("stats.workTime", "Work")}
@@ -2547,7 +2333,6 @@ function StatValue({
   return (
     <View style={styles.statValueBox}>
       <Text style={styles.statValue}>{value}</Text>
-
       <Text style={styles.statLabel}>{label}</Text>
     </View>
   );
@@ -2598,9 +2383,7 @@ function DriverTab({
   onPress,
 }: {
   title: string;
-
   active: boolean;
-
   onPress: () => void;
 }) {
   return (
@@ -2608,9 +2391,7 @@ function DriverTab({
       onPress={onPress}
       style={({ pressed }) => [
         styles.tab,
-
         active && styles.tabActive,
-
         pressed && styles.tabPressed,
       ]}
     >
@@ -2654,31 +2435,24 @@ const styles = StyleSheet.create({
 
   screen: {
     flex: 1,
-
     backgroundColor: COLORS.light,
   },
 
   fixedHeader: {
     width: "100%",
     maxWidth: 720,
-
     alignSelf: "center",
-
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 8,
-
     backgroundColor: COLORS.light,
-
     zIndex: 10,
   },
 
   content: {
     width: "100%",
     maxWidth: 720,
-
     alignSelf: "center",
-
     paddingHorizontal: 16,
     paddingTop: 4,
     paddingBottom: 40,
@@ -2687,32 +2461,23 @@ const styles = StyleSheet.create({
   greeting: {
     fontSize: 10,
     fontWeight: "600",
-
     color: COLORS.primary,
   },
 
   tabs: {
     flexDirection: "row",
-
     padding: 4,
-
     borderWidth: 1,
     borderColor: COLORS.border,
-
     borderRadius: 12,
-
     backgroundColor: COLORS.white,
   },
 
   tab: {
     flex: 1,
-
     height: 36,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 8,
   },
 
@@ -2727,7 +2492,6 @@ const styles = StyleSheet.create({
   tabText: {
     fontSize: 10,
     fontWeight: "800",
-
     color: COLORS.muted,
   },
 
@@ -2741,77 +2505,54 @@ const styles = StyleSheet.create({
 
   inlineOrderCard: {
     padding: 11,
-
     borderWidth: 1,
     borderColor: COLORS.border,
-
     borderRadius: 14,
-
     backgroundColor: COLORS.white,
   },
 
   inlineOrderHeader: {
     flexDirection: "row",
-
     alignItems: "center",
-
     marginBottom: 9,
   },
 
   inlineOrderTitle: {
     fontSize: 13,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   inlineOrderTimer: {
     marginTop: 2,
-
     fontSize: 12,
-
     fontWeight: "900",
-
     color: COLORS.secondary,
   },
 
   noteButton: {
     width: 32,
     height: 32,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
   },
 
   inlinePhotoRow: {
     flexDirection: "row",
-
     alignItems: "center",
   },
 
   compactPhotoButton: {
     flex: 1,
-
     minHeight: 50,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     padding: 6,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     borderRadius: 10,
-
     backgroundColor: COLORS.light,
   },
 
@@ -2826,15 +2567,10 @@ const styles = StyleSheet.create({
   compactPhotoPreview: {
     width: 38,
     height: 38,
-
     overflow: "hidden",
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: COLORS.white,
   },
 
@@ -2845,60 +2581,45 @@ const styles = StyleSheet.create({
 
   compactPhotoPlus: {
     fontSize: 21,
-
     fontWeight: "500",
-
     color: COLORS.primary,
   },
 
   compactPhotoText: {
     flex: 1,
-
     marginLeft: 7,
   },
 
   compactPhotoTitle: {
     fontSize: 10,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   compactPhotoStatus: {
     marginTop: 2,
-
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
   photoConnector: {
     width: 27,
-
     alignItems: "center",
-
     justifyContent: "center",
   },
 
   photoConnectorLine: {
     position: "absolute",
-
     left: 0,
     right: 0,
-
     height: 1,
-
     backgroundColor: COLORS.border,
   },
 
   photoConnectorText: {
     paddingHorizontal: 4,
-
     fontSize: 12,
-
     color: COLORS.secondary,
-
     backgroundColor: COLORS.white,
   },
 
@@ -2908,23 +2629,14 @@ const styles = StyleSheet.create({
 
   notesInput: {
     minHeight: 68,
-
     paddingHorizontal: 10,
-
     paddingVertical: 8,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     borderRadius: 10,
-
     backgroundColor: COLORS.light,
-
     color: COLORS.black,
-
     fontSize: 12,
-
     textAlignVertical: "top",
   },
 
@@ -2934,43 +2646,32 @@ const styles = StyleSheet.create({
 
   notesFooter: {
     marginTop: 4,
-
     flexDirection: "row",
-
     justifyContent: "space-between",
-
     gap: 10,
   },
 
   notesHint: {
     flex: 1,
-
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
   notesLockedText: {
     flex: 1,
-
     fontSize: 8,
-
     color: COLORS.success,
   },
 
   characterCount: {
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
   startShiftHint: {
     marginTop: 8,
-
     fontSize: 9,
-
     color: COLORS.muted,
-
     textAlign: "center",
   },
 
@@ -2982,21 +2683,13 @@ const styles = StyleSheet.create({
 
   shiftButton: {
     width: "100%",
-
     height: 48,
-
     marginTop: 10,
-
     paddingHorizontal: 14,
-
     flexDirection: "row",
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 12,
-
     backgroundColor: COLORS.primary,
   },
 
@@ -3011,11 +2704,8 @@ const styles = StyleSheet.create({
   shiftDot: {
     width: 8,
     height: 8,
-
     borderRadius: 4,
-
     marginRight: 8,
-
     backgroundColor: "#A0A8A8",
   },
 
@@ -3029,19 +2719,14 @@ const styles = StyleSheet.create({
 
   shiftButtonTitle: {
     fontSize: 11,
-
     fontWeight: "900",
-
     color: COLORS.white,
   },
 
   shiftButtonTimer: {
     marginTop: 1,
-
     fontSize: 11,
-
     fontWeight: "900",
-
     color: COLORS.white,
   },
 
@@ -3055,37 +2740,25 @@ const styles = StyleSheet.create({
 
   sectionTitle: {
     marginBottom: 4,
-
     fontSize: 13,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   completedOrderCard: {
     overflow: "hidden",
-
     marginBottom: 5,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     borderRadius: 12,
-
     backgroundColor: COLORS.white,
   },
 
   historyOrderRow: {
     minHeight: 60,
-
     paddingHorizontal: 9,
-
     paddingVertical: 8,
-
     flexDirection: "row",
-
     alignItems: "center",
   },
 
@@ -3102,237 +2775,165 @@ const styles = StyleSheet.create({
   historyPhoto: {
     width: 34,
     height: 34,
-
     borderRadius: 8,
-
     backgroundColor: COLORS.light,
   },
 
   historyArrow: {
     marginHorizontal: 4,
-
     fontSize: 10,
-
     color: COLORS.muted,
   },
 
   emptyHistoryPhoto: {
     alignItems: "center",
-
     justifyContent: "center",
-
     borderWidth: 1,
-
     borderStyle: "dashed",
-
     borderColor: COLORS.border,
   },
 
   emptyHistoryPhotoText: {
     fontSize: 9,
-
     fontWeight: "900",
-
     color: COLORS.muted,
   },
 
   historyInfo: {
     flex: 1,
-
     marginLeft: 9,
   },
 
   historyOrderTitle: {
     fontSize: 11,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   historyOrderMeta: {
     marginTop: 3,
-
     fontSize: 9,
-
     color: COLORS.muted,
   },
 
   activeBadge: {
     paddingHorizontal: 7,
-
     paddingVertical: 4,
-
     borderRadius: 999,
-
     backgroundColor: "#E5F1F2",
   },
 
   activeBadgeText: {
     fontSize: 8,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   doneBadge: {
     paddingHorizontal: 7,
-
     paddingVertical: 4,
-
     borderRadius: 999,
-
     backgroundColor: COLORS.successLight,
   },
 
   doneBadgeText: {
     fontSize: 8,
-
     fontWeight: "900",
-
     color: COLORS.success,
   },
 
   completedExpanded: {
     paddingHorizontal: 10,
-
     paddingBottom: 10,
-
     borderTopWidth: StyleSheet.hairlineWidth,
-
     borderTopColor: COLORS.border,
-
     backgroundColor: COLORS.light,
   },
 
   expandedLine: {
     flexDirection: "row",
-
     justifyContent: "space-between",
-
     marginTop: 8,
-
     gap: 10,
   },
 
   expandedLabel: {
     fontSize: 9,
-
     fontWeight: "700",
-
     color: COLORS.muted,
   },
 
   expandedValue: {
     flex: 1,
-
     fontSize: 9,
-
     fontWeight: "700",
-
     color: COLORS.black,
-
     textAlign: "right",
   },
 
   expandedNotes: {
     marginTop: 8,
-
     fontSize: 10,
-
     lineHeight: 15,
-
     color: COLORS.black,
   },
 
   panel: {
     marginTop: 12,
-
     padding: 12,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
     borderRadius: 14,
-
     backgroundColor: COLORS.white,
   },
 
   panelHeader: {
     flexDirection: "row",
-
     alignItems: "center",
-
     justifyContent: "space-between",
-
     marginBottom: 7,
   },
 
   panelTitle: {
     fontSize: 14,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   panelTitleStandalone: {
     marginBottom: 9,
-
     fontSize: 14,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   resultCount: {
     minWidth: 22,
-
     height: 22,
-
     paddingHorizontal: 6,
-
     borderRadius: 11,
-
     textAlign: "center",
-
     textAlignVertical: "center",
-
     backgroundColor: COLORS.secondary,
-
     color: COLORS.white,
-
     fontSize: 9,
-
     fontWeight: "900",
   },
 
   dateFilters: {
     flexDirection: "row",
-
     gap: 5,
-
     marginBottom: 10,
-
     padding: 3,
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
   },
 
   dateFilterButton: {
     flex: 1,
-
     height: 28,
-
     alignItems: "center",
-
     justifyContent: "center",
-
     borderRadius: 7,
   },
 
@@ -3346,9 +2947,7 @@ const styles = StyleSheet.create({
 
   dateFilterText: {
     fontSize: 8,
-
     fontWeight: "800",
-
     color: COLORS.muted,
   },
 
@@ -3358,97 +2957,71 @@ const styles = StyleSheet.create({
 
   panelLoader: {
     minHeight: 120,
-
     alignItems: "center",
-
     justifyContent: "center",
   },
 
   emptyText: {
     fontSize: 11,
-
     color: COLORS.muted,
   },
 
   shiftHistoryRow: {
     marginBottom: 8,
-
     padding: 10,
-
     borderRadius: 10,
-
     backgroundColor: COLORS.light,
   },
 
   shiftHistoryTitle: {
     fontSize: 11,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   shiftHistoryText: {
     marginTop: 3,
-
     fontSize: 10,
-
     color: COLORS.muted,
   },
 
   statRow: {
     marginBottom: 9,
-
     padding: 10,
-
     borderRadius: 11,
-
     backgroundColor: COLORS.light,
   },
 
   statTitle: {
     marginBottom: 8,
-
     fontSize: 11,
-
     fontWeight: "900",
-
     color: COLORS.primary,
-
     textTransform: "capitalize",
   },
 
   statValues: {
     flexDirection: "row",
-
     gap: 7,
   },
 
   statValueBox: {
     flex: 1,
-
     paddingVertical: 8,
-
     alignItems: "center",
-
     borderRadius: 9,
-
     backgroundColor: COLORS.white,
   },
 
   statValue: {
     fontSize: 12,
-
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   statLabel: {
     marginTop: 2,
-
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
@@ -3458,114 +3031,84 @@ const styles = StyleSheet.create({
 
   finishShiftOverlay: {
     flex: 1,
-
     paddingHorizontal: 20,
-
     alignItems: "center",
     justifyContent: "center",
-
     backgroundColor: "rgba(10, 9, 12, 0.5)",
   },
 
   finishShiftModal: {
     width: "100%",
     maxWidth: 380,
-
     paddingHorizontal: 18,
     paddingTop: 20,
     paddingBottom: 16,
-
     alignItems: "center",
-
     borderRadius: 18,
-
     backgroundColor: COLORS.white,
   },
 
   finishShiftIcon: {
     width: 46,
     height: 46,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 23,
-
     backgroundColor: COLORS.successLight,
   },
 
   finishShiftIconText: {
     fontSize: 20,
     fontWeight: "900",
-
     color: COLORS.success,
   },
 
   finishShiftTitle: {
     marginTop: 12,
-
     fontSize: 17,
     fontWeight: "900",
-
     color: COLORS.primary,
-
     textAlign: "center",
   },
 
   finishShiftDescription: {
     marginTop: 6,
-
     paddingHorizontal: 8,
-
     fontSize: 10,
     lineHeight: 15,
-
     color: COLORS.muted,
-
     textAlign: "center",
   },
 
   finishShiftTime: {
     width: "100%",
-
     marginTop: 14,
-
     paddingVertical: 10,
-
     alignItems: "center",
-
     borderRadius: 10,
-
     backgroundColor: COLORS.light,
   },
 
   finishShiftTimeLabel: {
     fontSize: 8,
     fontWeight: "700",
-
     color: COLORS.muted,
   },
 
   finishShiftTimeValue: {
     marginTop: 2,
-
     fontSize: 18,
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   finishShiftButton: {
     width: "100%",
     height: 42,
-
     marginTop: 14,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 10,
-
     backgroundColor: COLORS.primary,
   },
 
@@ -3576,17 +3119,13 @@ const styles = StyleSheet.create({
   finishShiftButtonText: {
     fontSize: 11,
     fontWeight: "900",
-
     color: COLORS.white,
   },
 
   continueShiftButton: {
     height: 38,
-
     marginTop: 5,
-
     paddingHorizontal: 20,
-
     alignItems: "center",
     justifyContent: "center",
   },
@@ -3610,24 +3149,18 @@ const styles = StyleSheet.create({
   orderMenuButton: {
     width: "auto",
     height: 32,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
     padding: 2,
   },
   cancelOverlay: {
     flex: 1,
-
     paddingHorizontal: 16,
     paddingVertical: 30,
-
     alignItems: "center",
     justifyContent: "center",
-
     backgroundColor: "rgba(10,9,12,0.52)",
   },
 
@@ -3635,96 +3168,76 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 430,
     maxHeight: "88%",
-
     padding: 14,
-
     borderRadius: 16,
-
     backgroundColor: COLORS.white,
   },
 
   cancelHeader: {
     flexDirection: "row",
     alignItems: "center",
-
     marginBottom: 12,
   },
 
   cancelTitle: {
     fontSize: 15,
     fontWeight: "900",
-
     color: COLORS.error,
   },
 
   cancelTitleInline: {
     fontSize: 10,
     fontWeight: "600",
-
     color: COLORS.error,
   },
 
   cancelSubtitle: {
     marginTop: 2,
-
     fontSize: 9,
     lineHeight: 13,
-
     color: COLORS.muted,
   },
 
   cancelClose: {
     width: 31,
     height: 31,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
   },
 
   cancelSectionLabel: {
     marginBottom: 6,
-
     fontSize: 10,
     fontWeight: "900",
-
     color: COLORS.primary,
   },
 
   reasonList: {
     flexDirection: "row",
     flexWrap: "wrap",
-
     gap: 6,
-
     marginBottom: 13,
   },
 
   reasonChip: {
     paddingHorizontal: 9,
     paddingVertical: 7,
-
     borderWidth: 1,
     borderColor: COLORS.border,
-
     borderRadius: 999,
-
     backgroundColor: COLORS.light,
   },
 
   reasonChipSelected: {
     borderColor: COLORS.primary,
-
     backgroundColor: COLORS.primary,
   },
 
   reasonChipText: {
     fontSize: 8,
     fontWeight: "800",
-
     color: COLORS.primary,
   },
 
@@ -3734,63 +3247,47 @@ const styles = StyleSheet.create({
 
   cancelNotesInput: {
     minHeight: 75,
-
     marginBottom: 13,
-
     paddingHorizontal: 10,
     paddingVertical: 9,
-
     borderWidth: 1,
     borderColor: COLORS.border,
-
     borderRadius: 10,
-
     backgroundColor: COLORS.light,
-
     fontSize: 10,
-
     color: COLORS.black,
-
     textAlignVertical: "top",
   },
 
   cancelPhotoHeader: {
     flexDirection: "row",
     alignItems: "center",
-
     marginBottom: 7,
   },
 
   cancelPhotoHint: {
     marginTop: -3,
-
     fontSize: 8,
-
     color: COLORS.muted,
   },
 
   cancelPhotoCount: {
     fontSize: 9,
     fontWeight: "800",
-
     color: COLORS.secondary,
   },
 
   cancelPhotos: {
     flexDirection: "row",
     flexWrap: "wrap",
-
     gap: 7,
   },
 
   cancelPhotoItem: {
     width: 66,
     height: 66,
-
     borderRadius: 9,
-
     overflow: "hidden",
-
     backgroundColor: COLORS.light,
   },
 
@@ -3801,56 +3298,41 @@ const styles = StyleSheet.create({
 
   removeCancelPhoto: {
     position: "absolute",
-
     top: 4,
     right: 4,
-
     width: 22,
     height: 22,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 11,
-
     backgroundColor: "rgba(185,28,28,0.9)",
   },
 
   addCancelPhoto: {
     width: 66,
     height: 66,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderWidth: 1,
     borderStyle: "dashed",
     borderColor: COLORS.secondary,
-
     borderRadius: 9,
-
     backgroundColor: COLORS.light,
   },
 
   addCancelPhotoText: {
     marginTop: 3,
-
     fontSize: 8,
     fontWeight: "800",
-
     color: COLORS.primary,
   },
 
   confirmCancelButton: {
     height: 42,
-
     marginTop: 15,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 10,
-
     backgroundColor: COLORS.error,
   },
 
@@ -3861,62 +3343,47 @@ const styles = StyleSheet.create({
   confirmCancelText: {
     fontSize: 10,
     fontWeight: "900",
-
     color: COLORS.white,
   },
   confirmBack: {
     height: 42,
-
     marginTop: 15,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 10,
-
     backgroundColor: COLORS.muted,
   },
 
   orderStatusFilters: {
     flexDirection: "row",
-
     gap: 6,
-
     marginBottom: 10,
   },
 
   orderStatusFilterButton: {
     flex: 1,
-
     height: 30,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderWidth: 1,
     borderColor: COLORS.border,
-
     borderRadius: 8,
-
     backgroundColor: COLORS.white,
   },
 
   orderStatusFilterButtonActive: {
     borderColor: COLORS.primary,
-
     backgroundColor: COLORS.primary,
   },
 
   orderStatusFilterCancelledActive: {
     borderColor: COLORS.error,
-
     backgroundColor: COLORS.error,
   },
 
   orderStatusFilterText: {
     fontSize: 8,
     fontWeight: "800",
-
     color: COLORS.muted,
   },
 
@@ -3927,26 +3394,20 @@ const styles = StyleSheet.create({
   cancelledBadge: {
     paddingHorizontal: 7,
     paddingVertical: 4,
-
     borderRadius: 999,
-
     backgroundColor: COLORS.errorBackground,
   },
 
   cancelledBadgeText: {
     fontSize: 6,
     fontWeight: "700",
-
     color: COLORS.error,
   },
   photoUploadingOverlay: {
     ...StyleSheet.absoluteFill,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: "rgba(0, 0, 0, 0.28)",
   },
 
@@ -3982,33 +3443,23 @@ const styles = StyleSheet.create({
   },
   errorBox: {
     marginTop: 8,
-
     minHeight: 38,
-
     paddingLeft: 10,
     paddingRight: 36,
     paddingVertical: 8,
-
     justifyContent: "center",
-
     borderRadius: 8,
-
     backgroundColor: COLORS.errorBackground,
   },
   errorClose: {
     position: "absolute",
-
     top: 5,
     right: 5,
-
     width: 26,
     height: 26,
-
     alignItems: "center",
     justifyContent: "center",
-
     borderRadius: 7,
-
     backgroundColor: "rgba(185,28,28,0.07)",
   },
 

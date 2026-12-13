@@ -386,6 +386,37 @@
 
     "footer": "Your work matters. Keep Spark Go up to date.",
     "bottomBranding": "SPARK GO · VERSION CHECK"
-  }
+  },
 
+  "issues": {
+    "title": "Issues",
+    "submitTitle": "Submit Issue",
+    "chooseCategory": "Choose the type of issue",
+    "accident": "Accident",
+    "fine": "Fine",
+    "home": "Home",
+    "other": "Other",
+    "all": "All",
+    "descriptionPlaceholder": "Describe what happened...",
+    "descriptionRequired": "Please describe the issue.",
+    "attachments": "Photos / Videos",
+    "camera": "Camera",
+    "gallery": "Gallery",
+    "save": "Save",
+    "videoTooLargeTitle": "Video too large",
+    "videoTooLarge": "Each video must be smaller than 50 MB.",
+    "cameraPermission": "Camera permission is required.",
+    "attachFailed": "Unable to attach the selected file",
+    "uploadingVideo": "Uploading video, this may take a moment...",
+    "submittedTitle": "Issue submitted",
+    "submitted": "Your supervisor can now see this issue.",
+    "submitFailed": "Unable to submit issue",
+    "recent": "Recent Issues",
+    "empty": "No issues submitted yet.",
+    "loadFailed": "Unable to load issues",
+    "supervisorSubtitle": "Issues reported by your drivers",
+    "supervisorEmpty": "No issues reported.",
+    "allDrivers": "All drivers",
+    "refresh": "Refresh"
+  }
 }
