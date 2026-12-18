@@ -1,4 +1,3 @@
-
 //hooks/useLocationTracking.ts
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,7 +10,7 @@ import {
   emitDriverLocation,
   isSocketConnected,
   onLocationRequest,
-  pauseSocket
+  pauseSocket,
 } from "../socket/socket";
 
 import {
@@ -27,18 +26,13 @@ import { getErrorMessage } from "../utils";
 type UseLocationTrackingOptions = {
   enabled: boolean;
 
-  
   ready?: boolean;
 
   intervalMs?: number;
   distanceInterval?: number;
 };
 
-type BackgroundTrackingStatus =
-  | "idle"
-  | "starting"
-  | "active"
-  | "unavailable";
+type BackgroundTrackingStatus = "idle" | "starting" | "active" | "unavailable";
 
 // Max time between foreground sends while stationary.
 const HEARTBEAT_MS = 15000;
@@ -68,8 +62,7 @@ export function useLocationTracking({
   const [backgroundStatus, setBackgroundStatus] =
     useState<BackgroundTrackingStatus>("idle");
 
-  const [permissionGranted, setPermissionGranted] =
-    useState(false);
+  const [permissionGranted, setPermissionGranted] = useState(false);
 
   const [backgroundPermissionGranted, setBackgroundPermissionGranted] =
     useState(false);
@@ -79,31 +72,25 @@ export function useLocationTracking({
   const [lastLocation, setLastLocation] =
     useState<Location.LocationObject | null>(null);
 
-  const subscriptionRef =
-    useRef<Location.LocationSubscription | null>(null);
+  const subscriptionRef = useRef<Location.LocationSubscription | null>(null);
 
   const sendingRef = useRef(false);
 
   // Newest point received while another was being sent.
-  const pendingLocationRef =
-    useRef<Location.LocationObject | null>(null);
+  const pendingLocationRef = useRef<Location.LocationObject | null>(null);
 
   // Time of the last successful socket delivery.
   const lastSentAtRef = useRef(0);
 
-  const heartbeatRef =
-    useRef<ReturnType<typeof setInterval> | null>(null);
-
+  const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const generationRef = useRef(0);
-
 
   const startingGenerationRef = useRef<number | null>(null);
 
   const mountedRef = useRef(false);
 
   const activeRef = useRef(false);
-
 
   activeRef.current = enabled && ready;
 
@@ -143,45 +130,34 @@ export function useLocationTracking({
           return;
         }
 
-        
-console.log("[GPS] Received:", {
-  recordedAt: new Date(
-    location.timestamp,
-  ).toISOString(),
-  ageSeconds: Math.round(
-    (Date.now() - location.timestamp) / 1000,
-  ),
-});
+        console.log("[GPS] Received:", {
+          recordedAt: new Date(location.timestamp).toISOString(),
+          ageSeconds: Math.round((Date.now() - location.timestamp) / 1000),
+        });
 
-const acknowledgement =
-  await emitDriverLocation({
-    latitude: location.coords.latitude,
-    longitude: location.coords.longitude,
-    accuracy: location.coords.accuracy,
-    speed: location.coords.speed,
-    heading: location.coords.heading,
-    recordedAt: new Date(
-      location.timestamp,
-    ).toISOString(),
-  });
+        const acknowledgement = await emitDriverLocation({
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+          accuracy: location.coords.accuracy,
+          speed: location.coords.speed,
+          heading: location.coords.heading,
+          recordedAt: new Date(location.timestamp).toISOString(),
+        });
 
-console.log("[GPS] Socket ACK:", {
-  success: acknowledgement.success,
-  accepted: acknowledgement.accepted,
-  recordedAt: acknowledgement.recordedAt,
-});
+        console.log("[GPS] Socket ACK:", {
+          success: acknowledgement.success,
+          accepted: acknowledgement.accepted,
+          recordedAt: acknowledgement.recordedAt,
+        });
 
         lastSentAtRef.current = Date.now();
-
 
         if (mountedRef.current) {
           setError(null);
         }
       } catch (err) {
         if (mountedRef.current && activeRef.current) {
-          setError(
-            getErrorMessage(err, "Unable to send location"),
-          );
+          setError(getErrorMessage(err, "Unable to send location"));
         }
       } finally {
         sendingRef.current = false;
@@ -202,10 +178,8 @@ console.log("[GPS] Socket ACK:", {
     [],
   );
 
-  const sendLocationRef =
-    useRef<typeof sendLocation | null>(null);
+  const sendLocationRef = useRef<typeof sendLocation | null>(null);
   sendLocationRef.current = sendLocation;
-
 
   const stopForegroundTracking = useCallback(() => {
     ++generationRef.current;
@@ -220,119 +194,105 @@ console.log("[GPS] Socket ACK:", {
 
     pendingLocationRef.current = null;
 
-
     if (mountedRef.current) {
       setIsTracking(false);
     }
   }, []);
 
-  const startBackgroundTracking = useCallback(
-    (generation: number) => {
-      const stillCurrent = () =>
-        mountedRef.current &&
-        activeRef.current &&
-        generationRef.current === generation;
+  const startBackgroundTracking = useCallback((generation: number) => {
+    const stillCurrent = () =>
+      mountedRef.current &&
+      activeRef.current &&
+      generationRef.current === generation;
 
-      setBackgroundStatus("starting");
+    setBackgroundStatus("starting");
 
-      void queueBackgroundOperation(async () => {
+    void queueBackgroundOperation(async () => {
+      if (!stillCurrent()) {
+        return;
+      }
+
+      await startBackgroundLocationTracking();
+    })
+      .then(async () => {
+        const running = await isBackgroundLocationTracking();
+
         if (!stillCurrent()) {
           return;
         }
 
-        await startBackgroundLocationTracking();
+        setBackgroundStatus(running ? "active" : "unavailable");
+
+        setBackgroundPermissionGranted(running);
+
+        console.log(
+          "[Location] Background tracking status:",
+          running ? "active" : "unavailable",
+        );
       })
-        .then(async () => {
-          const running =
-            await isBackgroundLocationTracking();
+      .catch((err) => {
+        console.warn("[Location] Background tracking unavailable:", err);
 
-          if (!stillCurrent()) {
-            return;
-          }
+        if (!stillCurrent()) {
+          return;
+        }
 
-          setBackgroundStatus(
-            running ? "active" : "unavailable",
-          );
+        setBackgroundStatus("unavailable");
+        setBackgroundPermissionGranted(false);
+      });
+  }, []);
 
-          setBackgroundPermissionGranted(running);
-
-          console.log(
-            "[Location] Background tracking status:",
-            running ? "active" : "unavailable",
-          );
-        })
-        .catch((err) => {
-          console.warn(
-            "[Location] Background tracking unavailable:",
-            err,
-          );
-
-          if (!stillCurrent()) {
-            return;
-          }
-
-          setBackgroundStatus("unavailable");
-          setBackgroundPermissionGranted(false);
-        });
-    },
-    [],
-  );
-
-const startTracking = useCallback(async () => {
-  if (!mountedRef.current || !activeRef.current) {
-    return;
-  }
-  if (AppState.currentState !== "active") {
-    return;
-  }
-
-  const generation = generationRef.current;
-
-  if (startingGenerationRef.current === generation) {
-    return;
-  }
-
-  if (subscriptionRef.current) {
-    startBackgroundTracking(generation);
-    return;
-  }
-
-  startingGenerationRef.current = generation;
-
-  const stillCurrent = () =>
-    mountedRef.current &&
-    activeRef.current &&
-    AppState.currentState === "active" &&
-    generationRef.current === generation;
-
-  try {
-    setError(null);
-
-    const granted =
-      await hasForegroundLocationPermission();
-
-    if (!stillCurrent()) {
+  const startTracking = useCallback(async () => {
+    if (!mountedRef.current || !activeRef.current) {
+      return;
+    }
+    if (AppState.currentState !== "active") {
       return;
     }
 
-    if (!granted) {
-      setPermissionGranted(false);
-      setBackgroundPermissionGranted(false);
-      setBackgroundStatus("unavailable");
+    const generation = generationRef.current;
 
-      setError(
-        "Foreground location permission is required",
-      );
-
+    if (startingGenerationRef.current === generation) {
       return;
     }
 
-    setPermissionGranted(true);
+    if (subscriptionRef.current) {
+      startBackgroundTracking(generation);
+      return;
+    }
 
-    // 2. START FOREGROUND GPS FIRST
-    
-    const subscription =
-      await Location.watchPositionAsync(
+    startingGenerationRef.current = generation;
+
+    const stillCurrent = () =>
+      mountedRef.current &&
+      activeRef.current &&
+      AppState.currentState === "active" &&
+      generationRef.current === generation;
+
+    try {
+      setError(null);
+
+      const granted = await hasForegroundLocationPermission();
+
+      if (!stillCurrent()) {
+        return;
+      }
+
+      if (!granted) {
+        setPermissionGranted(false);
+        setBackgroundPermissionGranted(false);
+        setBackgroundStatus("unavailable");
+
+        setError("Foreground location permission is required");
+
+        return;
+      }
+
+      setPermissionGranted(true);
+
+      // 2. START FOREGROUND GPS FIRST
+
+      const subscription = await Location.watchPositionAsync(
         {
           accuracy: Location.Accuracy.High,
           timeInterval: intervalMs,
@@ -345,36 +305,55 @@ const startTracking = useCallback(async () => {
 
           setLastLocation(location);
 
-          
           void sendLocation(location);
         },
       );
 
-    if (!stillCurrent()) {
-      subscription.remove();
-      return;
-    }
-
-    subscriptionRef.current = subscription;
-    setIsTracking(true);
-
-    if (heartbeatRef.current) {
-      clearInterval(heartbeatRef.current);
-    }
-
-    heartbeatRef.current = setInterval(() => {
-      if (
-        !stillCurrent() ||
-        Date.now() - lastSentAtRef.current < HEARTBEAT_MS
-      ) {
+      if (!stillCurrent()) {
+        subscription.remove();
         return;
       }
 
-      void Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.High,
+      subscriptionRef.current = subscription;
+      setIsTracking(true);
+
+      if (heartbeatRef.current) {
+        clearInterval(heartbeatRef.current);
+      }
+
+      heartbeatRef.current = setInterval(() => {
+        if (
+          !stillCurrent() ||
+          Date.now() - lastSentAtRef.current < HEARTBEAT_MS
+        ) {
+          return;
+        }
+
+        void Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.High,
+        })
+          .then((location) => {
+            if (!stillCurrent()) {
+              return;
+            }
+
+            setLastLocation(location);
+            void sendLocation(location);
+          })
+          .catch((err) => {
+            console.warn("[Location] Heartbeat GPS failed:", err);
+          });
+      }, HEARTBEAT_MS);
+
+      console.log("[Location] Foreground GPS tracking started");
+
+      // 3. SEND INITIAL GPS POSITION
+
+      void Location.getLastKnownPositionAsync({
+        maxAge: 15000,
       })
         .then((location) => {
-          if (!stillCurrent()) {
+          if (!location || !stillCurrent()) {
             return;
           }
 
@@ -382,70 +361,28 @@ const startTracking = useCallback(async () => {
           void sendLocation(location);
         })
         .catch((err) => {
-          console.warn("[Location] Heartbeat GPS failed:", err);
+          console.warn("[Location] Initial GPS unavailable:", err);
         });
-    }, HEARTBEAT_MS);
 
-    console.log(
-      "[Location] Foreground GPS tracking started",
-    );
+      // 4. START BACKGROUND TRACKING SEPARATELY
+      startBackgroundTracking(generation);
+    } catch (err) {
+      console.error("[Location] Foreground GPS startup failed:", err);
 
-    // 3. SEND INITIAL GPS POSITION
-
-
-    void Location.getLastKnownPositionAsync({
-      maxAge: 15000,
-    })
-      .then((location) => {
-        if (!location || !stillCurrent()) {
-          return;
-        }
-
-        setLastLocation(location);
-        void sendLocation(location);
-      })
-      .catch((err) => {
-        console.warn(
-          "[Location] Initial GPS unavailable:",
-          err,
+      if (stillCurrent()) {
+        setError(
+          getErrorMessage(err, "Unable to start foreground location tracking"),
         );
-      });
 
-   
-    // 4. START BACKGROUND TRACKING SEPARATELY
-    startBackgroundTracking(generation);
-
-  } catch (err) {
-    console.error(
-      "[Location] Foreground GPS startup failed:",
-      err,
-    );
-
-    if (stillCurrent()) {
-      setError(
-        getErrorMessage(
-          err,
-          "Unable to start foreground location tracking",
-        ),
-      );
-
-      setIsTracking(false);
+        setIsTracking(false);
+      }
+    } finally {
+      if (startingGenerationRef.current === generation) {
+        startingGenerationRef.current = null;
+      }
     }
-  } finally {
-    if (
-      startingGenerationRef.current === generation
-    ) {
-      startingGenerationRef.current = null;
-    }
-  }
-}, [
-  intervalMs,
-  distanceInterval,
-  sendLocation,
-  startBackgroundTracking,
-]);
+  }, [intervalMs, distanceInterval, sendLocation, startBackgroundTracking]);
 
- 
   const stopTracking = useCallback(async () => {
     activeRef.current = false;
 
@@ -461,18 +398,10 @@ const startTracking = useCallback(async () => {
         setBackgroundPermissionGranted(false);
       }
     } catch (err) {
-      console.warn(
-        "[Location] Unable to stop background tracking:",
-        err,
-      );
+      console.warn("[Location] Unable to stop background tracking:", err);
 
       if (mountedRef.current) {
-        setError(
-          getErrorMessage(
-            err,
-            "Unable to stop background tracking",
-          ),
-        );
+        setError(getErrorMessage(err, "Unable to stop background tracking"));
       }
     }
   }, [stopForegroundTracking]);
@@ -486,12 +415,10 @@ const startTracking = useCallback(async () => {
     return () => {
       mountedRef.current = false;
 
-    
       stopForegroundTracking();
     };
   }, [stopForegroundTracking]);
   useEffect(() => {
- 
     if (!ready) {
       return () => {
         stopForegroundTracking();
@@ -507,59 +434,37 @@ const startTracking = useCallback(async () => {
     return () => {
       stopForegroundTracking();
     };
-  }, [
-    enabled,
-    ready,
-    startTracking,
-    stopTracking,
-    stopForegroundTracking,
-  ]);
+  }, [enabled, ready, startTracking, stopTracking, stopForegroundTracking]);
 
+  useEffect(() => {
+    const handleAppStateChange = (state: string) => {
+      if (state !== "active" && isLocationPermissionPromptActive()) {
+        return;
+      }
 
-useEffect(() => {
-  const handleAppStateChange = (
-    state: string,
-  ) => {
-  
-    if (
-      state !== "active" &&
-      isLocationPermissionPromptActive()
-    ) {
-      return;
-    }
+      if (state !== "active") {
+        console.log("[Location] App backgrounded");
 
-    if (state !== "active") {
-      console.log(
-        "[Location] App backgrounded",
-      );
+        stopForegroundTracking();
+        pauseSocket();
 
-      stopForegroundTracking();
-      pauseSocket();
+        return;
+      }
 
-     
-      return;
-    }
+      console.log("[Location] App foregrounded");
 
-    console.log(
-      "[Location] App foregrounded",
-    );
+      if (activeRef.current) {
+        void startTracking();
+      }
+    };
 
-    if (activeRef.current) {
-      void startTracking();
-    }
-  };
+    const listener = AppState.addEventListener("change", handleAppStateChange);
 
-  const listener = AppState.addEventListener(
-    "change",
-    handleAppStateChange,
-  );
+    return () => {
+      listener.remove();
+    };
+  }, [startTracking, stopForegroundTracking]);
 
-  return () => {
-    listener.remove();
-  };
-}, [startTracking, stopForegroundTracking]);
-
- 
   useEffect(() => {
     if (!enabled || !ready) {
       return;
@@ -590,12 +495,10 @@ useEffect(() => {
   }, [enabled, ready, sendLocation]);
 
   return {
-
     isTracking,
 
     permissionGranted,
 
-  
     backgroundStatus,
     backgroundPermissionGranted,
 
