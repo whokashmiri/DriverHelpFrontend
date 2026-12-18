@@ -26,7 +26,6 @@ const COLORS = {
   secondary: "#2C666E",
 };
 
-
 type Props =
   | {
       type?: "native";
@@ -40,27 +39,20 @@ type Props =
       onRetry: () => Promise<void>;
     };
 
-
-
 export default function ForceUpdateScreen(props: Props) {
-
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
   const isOTA = props.type === "ota";
 
-  const error = isOTA
-    ? props.otaStatus === "error"
-    : props.error === true;
+  const error = isOTA ? props.otaStatus === "error" : props.error === true;
 
   const policy = !isOTA ? props.policy : undefined;
 
-  const downloading =
-    isOTA && props.otaStatus === "downloading";
+  const downloading = isOTA && props.otaStatus === "downloading";
 
-  const restarting =
-    isOTA && props.otaStatus === "restarting";
+  const restarting = isOTA && props.otaStatus === "restarting";
 
   async function openPlayStore() {
     if (isOTA) return;
@@ -74,11 +66,9 @@ export default function ForceUpdateScreen(props: Props) {
     }
 
     try {
-      await Linking.openURL(
-        policy?.storeUrl || PLAY_STORE_URL
-      );
+      await Linking.openURL(policy?.storeUrl || PLAY_STORE_URL);
     } catch {
-      setMessage(t("forceUpdate.openStoreError"));;
+      setMessage(t("forceUpdate.openStoreError"));
     }
   }
 
@@ -91,32 +81,31 @@ export default function ForceUpdateScreen(props: Props) {
     try {
       await props.onRetry();
     } catch {
-     setMessage(t("forceUpdate.checkUpdateError"));
+      setMessage(t("forceUpdate.checkUpdateError"));
     } finally {
       setBusy(false);
     }
   }
 
- const title = error
-  ? isOTA
-    ? t("forceUpdate.updateFailed")
-    : t("forceUpdate.connectionRequired")
-  : restarting
-    ? t("forceUpdate.restartingTitle")
-    : downloading
-      ? t("forceUpdate.downloadingTitle")
-      : t("forceUpdate.updateTitle");
+  const title = error
+    ? isOTA
+      ? t("forceUpdate.updateFailed")
+      : t("forceUpdate.connectionRequired")
+    : restarting
+      ? t("forceUpdate.restartingTitle")
+      : downloading
+        ? t("forceUpdate.downloadingTitle")
+        : t("forceUpdate.updateTitle");
 
-const description = error
-  ? isOTA
-    ? t("forceUpdate.otaErrorDescription")
-    : t("forceUpdate.connectionErrorDescription")
-  : restarting
-    ? t("forceUpdate.restartingDescription")
-    : downloading
-      ? t("forceUpdate.downloadingDescription")
-      : t("forceUpdate.updateDescription");
-
+  const description = error
+    ? isOTA
+      ? t("forceUpdate.otaErrorDescription")
+      : t("forceUpdate.connectionErrorDescription")
+    : restarting
+      ? t("forceUpdate.restartingDescription")
+      : downloading
+        ? t("forceUpdate.downloadingDescription")
+        : t("forceUpdate.updateDescription");
 
   return (
     <View style={styles.container}>
@@ -138,167 +127,136 @@ const description = error
         <View style={styles.card}>
           {/* Hero Icon */}
           <View
-            style={[
-              styles.heroIconContainer,
-              error && styles.errorHeroIcon,
-            ]}
+            style={[styles.heroIconContainer, error && styles.errorHeroIcon]}
           >
-            <Text style={styles.heroIcon}>
-              {error ? "↻" : "↑"}
-            </Text>
+            <Text style={styles.heroIcon}>{error ? "↻" : "↑"}</Text>
           </View>
 
           {/* Status Badge */}
-          <View
-            style={[
-              styles.statusBadge,
-              error && styles.errorBadge,
-            ]}
-          >
-            <View
-              style={[
-                styles.statusDot,
-                error && styles.errorDot,
-              ]}
-            />
+          <View style={[styles.statusBadge, error && styles.errorBadge]}>
+            <View style={[styles.statusDot, error && styles.errorDot]} />
 
-            <Text
-              style={[
-                styles.statusText,
-                error && styles.errorStatusText,
-              ]}
-            >
-  {error
-  ? isOTA
-    ? t("forceUpdate.updateFailedBadge")
-    : t("forceUpdate.connectionIssueBadge")
-  : isOTA
-    ? t("forceUpdate.frontendUpdateBadge")
-    : t("forceUpdate.newVersionBadge")}
+            <Text style={[styles.statusText, error && styles.errorStatusText]}>
+              {error
+                ? isOTA
+                  ? t("forceUpdate.updateFailedBadge")
+                  : t("forceUpdate.connectionIssueBadge")
+                : isOTA
+                  ? t("forceUpdate.frontendUpdateBadge")
+                  : t("forceUpdate.newVersionBadge")}
             </Text>
           </View>
 
           {/* Heading */}
-        <Text style={styles.title}>{title}</Text>
+          <Text style={styles.title}>{title}</Text>
 
-<Text style={styles.description}>
-  {description}
-</Text>
+          <Text style={styles.description}>{description}</Text>
 
           {/* Version Information */}
           {!error && policy && (
             <View style={styles.versionContainer}>
               <Text style={styles.versionHeading}>
-  {t("forceUpdate.versionRequirement")}
-</Text>
+                {t("forceUpdate.versionRequirement")}
+              </Text>
 
-<View style={styles.versionRow}>
-  <View>
-    <Text style={styles.versionLabel}>
-      {t("forceUpdate.installedVersion")}
-    </Text>
+              <View style={styles.versionRow}>
+                <View>
+                  <Text style={styles.versionLabel}>
+                    {t("forceUpdate.installedVersion")}
+                  </Text>
 
-    <Text style={styles.versionValue}>
-      {t("forceUpdate.build", {
-        version: ANDROID_VERSION_CODE,
-      })}
-    </Text>
-  </View>
+                  <Text style={styles.versionValue}>
+                    {t("forceUpdate.build", {
+                      version: ANDROID_VERSION_CODE,
+                    })}
+                  </Text>
+                </View>
 
-  <View style={styles.versionDivider} />
+                <View style={styles.versionDivider} />
 
-  <View>
-    <Text style={styles.versionLabel}>
-      {t("forceUpdate.minimumRequired")}
-    </Text>
+                <View>
+                  <Text style={styles.versionLabel}>
+                    {t("forceUpdate.minimumRequired")}
+                  </Text>
 
-    <Text style={styles.requiredVersion}>
-      {t("forceUpdate.build", {
-        version: policy.minimumVersionCode,
-      })}
-    </Text>
-  </View>
-</View>
+                  <Text style={styles.requiredVersion}>
+                    {t("forceUpdate.build", {
+                      version: policy.minimumVersionCode,
+                    })}
+                  </Text>
+                </View>
+              </View>
             </View>
           )}
 
           {/* Error Message */}
           {!!message && (
             <View style={styles.messageContainer}>
-              <Text style={styles.messageText}>
-                {message}
-              </Text>
+              <Text style={styles.messageText}>{message}</Text>
             </View>
           )}
 
           {/* Primary Action */}
-         
-{isOTA && !error ? (
-  <View style={[styles.primaryButton, { gap: 12 }]}>
-    <ActivityIndicator color="#FFFFFF" />
 
-    <Text style={styles.primaryButtonText}>
-     {restarting
-  ? t("forceUpdate.restartingApplication")
-  : t("forceUpdate.downloadingUpdate")}
-    </Text>
-  </View>
-) : !isOTA && !error ? (
-  <TouchableOpacity
-    style={styles.primaryButton}
-    onPress={() => void openPlayStore()}
-    activeOpacity={0.85}
-    accessibilityRole="button"
-  >
-    <Text style={styles.primaryButtonText}>
-     {t("forceUpdate.updateApplication")}
-    </Text>
+          {isOTA && !error ? (
+            <View style={[styles.primaryButton, { gap: 12 }]}>
+              <ActivityIndicator color="#FFFFFF" />
 
-    <Text style={styles.buttonArrow}>→</Text>
-  </TouchableOpacity>
-) : null}
+              <Text style={styles.primaryButtonText}>
+                {restarting
+                  ? t("forceUpdate.restartingApplication")
+                  : t("forceUpdate.downloadingUpdate")}
+              </Text>
+            </View>
+          ) : !isOTA && !error ? (
+            <TouchableOpacity
+              style={styles.primaryButton}
+              onPress={() => void openPlayStore()}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+            >
+              <Text style={styles.primaryButtonText}>
+                {t("forceUpdate.updateApplication")}
+              </Text>
 
+              <Text style={styles.buttonArrow}>→</Text>
+            </TouchableOpacity>
+          ) : null}
 
-      
-{(!isOTA || error) && (
-  <TouchableOpacity
-    style={[
-      styles.retryButton,
-      error && styles.errorRetryButton,
-      busy && styles.disabledButton,
-    ]}
-    onPress={() => void retry()}
-    disabled={busy}
-    activeOpacity={0.7}
-    accessibilityRole="button"
-  >
-    {busy ? (
-      <ActivityIndicator color={COLORS.secondary} />
-    ) : (
-      <Text style={styles.retryText}>
-       {isOTA
-  ? t("forceUpdate.retryUpdate")
-  : error
-    ? t("forceUpdate.tryAgain")
-    : t("forceUpdate.alreadyUpdated")}
-      </Text>
-    )}
-  </TouchableOpacity>
-)}
-
+          {(!isOTA || error) && (
+            <TouchableOpacity
+              style={[
+                styles.retryButton,
+                error && styles.errorRetryButton,
+                busy && styles.disabledButton,
+              ]}
+              onPress={() => void retry()}
+              disabled={busy}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+            >
+              {busy ? (
+                <ActivityIndicator color={COLORS.secondary} />
+              ) : (
+                <Text style={styles.retryText}>
+                  {isOTA
+                    ? t("forceUpdate.retryUpdate")
+                    : error
+                      ? t("forceUpdate.tryAgain")
+                      : t("forceUpdate.alreadyUpdated")}
+                </Text>
+              )}
+            </TouchableOpacity>
+          )}
 
           {/* Footer */}
           <View style={styles.footer}>
-            <Text style={styles.footerText}>
-             {t("forceUpdate.footer")}
-            </Text>
+            <Text style={styles.footerText}>{t("forceUpdate.footer")}</Text>
           </View>
         </View>
 
         {/* Bottom Branding */}
-        <Text style={styles.bottomText}>
-         {t("forceUpdate.bottomBranding")}
-        </Text>
+        <Text style={styles.bottomText}>{t("forceUpdate.bottomBranding")}</Text>
       </View>
     </View>
   );
