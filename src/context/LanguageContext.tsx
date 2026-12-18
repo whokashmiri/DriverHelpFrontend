@@ -8,25 +8,19 @@ import React, {
 } from "react";
 
 import * as SecureStore from "expo-secure-store";
-
 import i18n from "../i18n/i18n";
 
 export type AppLanguage = "ar" | "en";
 
 type LanguageContextValue = {
   language: AppLanguage;
-
   isArabic: boolean;
-
   isLoadingLanguage: boolean;
-
   setLanguage: (language: AppLanguage) => Promise<void>;
-
   toggleLanguage: () => Promise<void>;
 };
 
 const LANGUAGE_KEY = "appLanguage";
-
 const DEFAULT_LANGUAGE: AppLanguage = "ar";
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(
