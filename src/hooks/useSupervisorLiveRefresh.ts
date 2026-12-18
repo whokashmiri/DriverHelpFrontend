@@ -11,19 +11,13 @@ import {
 } from "../socket/socket";
 
 interface Options {
-  
   driverId?: string | null;
   shifts?: boolean;
-
   orders?: boolean;
-
   onShiftUpdate?: (update: DriverShiftUpdate) => void;
-
   onOrderUpdate?: (update: DriverOrderUpdate) => void;
-
   debounceMs?: number;
 }
-
 
 export function useSupervisorLiveRefresh(
   refresh: () => unknown,
@@ -92,7 +86,6 @@ export function useSupervisorLiveRefresh(
         removeShift();
         removeOrder();
         removeConnect();
-
       };
     }, [driverId, shifts, orders, debounceMs]),
   );
