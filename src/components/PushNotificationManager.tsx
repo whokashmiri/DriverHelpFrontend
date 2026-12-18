@@ -1,37 +1,23 @@
-
 import { useEffect } from "react";
 
 import * as Notifications from "expo-notifications";
 import * as SecureStore from "expo-secure-store";
 
 import { useAuth } from "../hooks/useAuth";
-
-import {
-  registerPushToken,
-  unregisterPushToken,
-} from "../api/notificationApi";
-
-import {
-  REGISTERED_PUSH_TOKEN_KEY,
-} from "../api/client";
-
-import {
-  getDriverExpoPushToken,
-} from "../services/pushNotifications";
+import { registerPushToken, unregisterPushToken } from "../api/notificationApi";
+import { REGISTERED_PUSH_TOKEN_KEY } from "../api/client";
+import { getDriverExpoPushToken } from "../services/pushNotifications";
 
 export default function PushNotificationManager() {
   const { user } = useAuth();
-
   const userId = user?.id ?? null;
-  const canReceivePush =
-  user?.role === "driver" ||
-  user?.role === "supervisor";
+  const canReceivePush = user?.role === "driver" || user?.role === "supervisor";
   const isActive = user?.isActive === true;
 
   useEffect(() => {
-   if (!userId || !canReceivePush || !isActive) {
-  return;
-}
+    if (!userId || !canReceivePush || !isActive) {
+      return;
+    }
 
     let cancelled = false;
     let registering = false;
@@ -44,8 +30,7 @@ export default function PushNotificationManager() {
       registering = true;
 
       try {
-        const token =
-          await getDriverExpoPushToken();
+        const token = await getDriverExpoPushToken();
 
         if (!token || cancelled) {
           return;
@@ -59,42 +44,25 @@ export default function PushNotificationManager() {
           return;
         }
 
-        const previousToken =
-          await SecureStore.getItemAsync(
-            REGISTERED_PUSH_TOKEN_KEY,
-          );
-
-        await SecureStore.setItemAsync(
+        const previousToken = await SecureStore.getItemAsync(
           REGISTERED_PUSH_TOKEN_KEY,
-          token,
         );
+
+        await SecureStore.setItemAsync(REGISTERED_PUSH_TOKEN_KEY, token);
 
         // A native token change may generate
         // a different Expo push token.
-        if (
-          previousToken &&
-          previousToken !== token
-        ) {
+        if (previousToken && previousToken !== token) {
           try {
-            await unregisterPushToken(
-              previousToken,
-            );
+            await unregisterPushToken(previousToken);
           } catch (error) {
-            console.warn(
-              "[PUSH] Previous token cleanup failed:",
-              error,
-            );
+            console.warn("[PUSH] Previous token cleanup failed:", error);
           }
         }
 
-        console.log(
-          "[PUSH] Device registered successfully",
-        );
+        console.log("[PUSH] Device registered successfully");
       } catch (error) {
-        console.warn(
-          "[PUSH] Registration failed:",
-          error,
-        );
+        console.warn("[PUSH] Registration failed:", error);
       } finally {
         registering = false;
       }
@@ -109,10 +77,9 @@ export default function PushNotificationManager() {
      * Refresh the Expo push token,
      * then synchronize it with the backend.
      */
-    const subscription =
-      Notifications.addPushTokenListener(() => {
-        void registerDevice();
-      });
+    const subscription = Notifications.addPushTokenListener(() => {
+      void registerDevice();
+    });
 
     return () => {
       cancelled = true;
