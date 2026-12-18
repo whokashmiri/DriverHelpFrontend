@@ -1,4 +1,3 @@
-
 import { api } from "./client";
 
 import type {
@@ -50,40 +49,25 @@ function getImageMimeType(uri: string) {
 /**
  * Attach driver's profile picture.
  */
-function appendProfilePicture(
-  formData: FormData,
-  uri?: string | null,
-) {
+function appendProfilePicture(formData: FormData, uri?: string | null) {
   if (!uri) {
     return;
   }
 
-  formData.append(
-    "profilePicture",
-    {
-      uri,
-      name: getImageFileName(uri),
-      type: getImageMimeType(uri),
-    } as any,
-  );
+  formData.append("profilePicture", {
+    uri,
+    name: getImageFileName(uri),
+    type: getImageMimeType(uri),
+  } as any);
 }
 
-/**
- * Normalize supported Arabic digits to English.
- * Plate letter conversion should happen in the UI
- * using the Saudi plate mapping.
- */
 function normalizePlateNumber(value: string) {
   const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
   const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
 
   return value
-    .replace(/[٠-٩]/g, (digit) =>
-      String(arabicDigits.indexOf(digit)),
-    )
-    .replace(/[۰-۹]/g, (digit) =>
-      String(persianDigits.indexOf(digit)),
-    )
+    .replace(/[٠-٩]/g, (digit) => String(arabicDigits.indexOf(digit)))
+    .replace(/[۰-۹]/g, (digit) => String(persianDigits.indexOf(digit)))
     .replace(/\s+/g, "")
     .toUpperCase()
     .trim();
@@ -95,10 +79,7 @@ function normalizePlateNumber(value: string) {
  * undefined = leave unchanged during update
  * null / empty = clear plate
  */
-function appendVehiclePlateNumber(
-  formData: FormData,
-  value?: string | null,
-) {
+function appendVehiclePlateNumber(formData: FormData, value?: string | null) {
   if (value === undefined) {
     return;
   }
@@ -127,10 +108,7 @@ function appendAccommodation(
     return;
   }
 
-  formData.append(
-    "accommodation",
-    JSON.stringify(accommodation),
-  );
+  formData.append("accommodation", JSON.stringify(accommodation));
 }
 
 /**
@@ -138,76 +116,42 @@ function appendAccommodation(
  * CREATE DRIVER
  * ==========================================
  */
-export async function createDriver(
-  payload: CreateDriverPayload,
-) {
+export async function createDriver(payload: CreateDriverPayload) {
   const formData = new FormData();
 
-  formData.append(
-    "iqamaId",
-    payload.iqamaId,
-  );
+  formData.append("iqamaId", payload.iqamaId);
 
-  formData.append(
-    "name",
-    payload.name,
-  );
+  formData.append("name", payload.name);
 
   if (payload.shortName) {
-    formData.append(
-      "shortName",
-      payload.shortName,
-    );
+    formData.append("shortName", payload.shortName);
   }
 
   if (payload.phone) {
-    formData.append(
-      "phone",
-      payload.phone,
-    );
+    formData.append("phone", payload.phone);
   }
 
-  formData.append(
-    "password",
-    payload.password,
-  );
+  formData.append("password", payload.password);
 
-  formData.append(
-    "vehicleType",
-    payload.vehicleType,
-  );
+  formData.append("vehicleType", payload.vehicleType);
 
   /**
    * Vehicle plate number.
    */
-  appendVehiclePlateNumber(
-    formData,
-    payload.vehiclePlateNumber,
-  );
+  appendVehiclePlateNumber(formData, payload.vehiclePlateNumber);
 
   /**
    * Accommodation details.
    */
-  appendAccommodation(
-    formData,
-    payload.accommodation,
-  );
+  appendAccommodation(formData, payload.accommodation);
 
-  appendProfilePicture(
-    formData,
-    payload.profilePictureUri,
-  );
+  appendProfilePicture(formData, payload.profilePictureUri);
 
-  const response =
-    await api.post<CreateDriverResponse>(
-      "/drivers",
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      },
-    );
+  const response = await api.post<CreateDriverResponse>("/drivers", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
 
   return response.data;
 }
@@ -218,10 +162,7 @@ export async function createDriver(
  * ==========================================
  */
 export async function getMyDrivers() {
-  const response =
-    await api.get<DriversResponse>(
-      "/drivers",
-    );
+  const response = await api.get<DriversResponse>("/drivers");
 
   return response.data;
 }
@@ -231,13 +172,8 @@ export async function getMyDrivers() {
  * GET DRIVER BY ID
  * ==========================================
  */
-export async function getDriverById(
-  driverId: string,
-) {
-  const response =
-    await api.get<DriverResponse>(
-      `/drivers/${driverId}`,
-    );
+export async function getDriverById(driverId: string) {
+  const response = await api.get<DriverResponse>(`/drivers/${driverId}`);
 
   return response.data;
 }
@@ -254,81 +190,50 @@ export async function updateDriver(
   const formData = new FormData();
 
   if (payload.name !== undefined) {
-    formData.append(
-      "name",
-      payload.name,
-    );
+    formData.append("name", payload.name);
   }
 
   if (payload.shortName !== undefined) {
-    formData.append(
-      "shortName",
-      payload.shortName ?? "",
-    );
+    formData.append("shortName", payload.shortName ?? "");
   }
 
   if (payload.iqamaId !== undefined) {
-    formData.append(
-      "iqamaId",
-      payload.iqamaId,
-    );
+    formData.append("iqamaId", payload.iqamaId);
   }
 
   if (payload.phone !== undefined) {
-    formData.append(
-      "phone",
-      payload.phone ?? "",
-    );
+    formData.append("phone", payload.phone ?? "");
   }
 
   if (payload.password) {
-    formData.append(
-      "password",
-      payload.password,
-    );
+    formData.append("password", payload.password);
   }
 
   if (payload.vehicleType !== undefined) {
-    formData.append(
-      "vehicleType",
-      payload.vehicleType ?? "",
-    );
+    formData.append("vehicleType", payload.vehicleType ?? "");
   }
 
   /**
    * Update or clear vehicle plate number.
    */
-  appendVehiclePlateNumber(
-    formData,
-    payload.vehiclePlateNumber,
-  );
+  appendVehiclePlateNumber(formData, payload.vehiclePlateNumber);
 
   /**
    * Update or clear accommodation.
    */
-  appendAccommodation(
-    formData,
-    payload.accommodation,
-  );
+  appendAccommodation(formData, payload.accommodation);
 
-  appendProfilePicture(
-    formData,
-    payload.profilePictureUri,
-  );
+  appendProfilePicture(formData, payload.profilePictureUri);
 
   const response = await api.patch<{
     success: boolean;
     message: string;
     driver: DriverResponse["driver"];
-  }>(
-    `/drivers/${driverId}`,
-    formData,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
+  }>(`/drivers/${driverId}`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
     },
-  );
+  });
 
   return response.data;
 }
@@ -338,17 +243,13 @@ export async function updateDriver(
  * ACTIVATE / DEACTIVATE DRIVER
  * ==========================================
  */
-export async function updateDriverStatus(
-  driverId: string,
-  isActive: boolean,
-) {
-  const response =
-    await api.patch<UpdateDriverStatusResponse>(
-      `/drivers/${driverId}/status`,
-      {
-        isActive,
-      },
-    );
+export async function updateDriverStatus(driverId: string, isActive: boolean) {
+  const response = await api.patch<UpdateDriverStatusResponse>(
+    `/drivers/${driverId}/status`,
+    {
+      isActive,
+    },
+  );
 
   return response.data;
 }

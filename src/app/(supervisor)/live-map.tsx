@@ -1,4 +1,3 @@
-
 //(supervisor/live-map.tsx)
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -72,7 +71,9 @@ function locationTime(value?: string | null): number | null {
 
 function isLocationFresh(value: string | null | undefined, now: number) {
   const time = locationTime(value);
-  return time !== null && time <= now + 30000 && now - time <= LOCATION_FRESH_MS;
+  return (
+    time !== null && time <= now + 30000 && now - time <= LOCATION_FRESH_MS
+  );
 }
 
 function formatLocationAge(value: string | null | undefined, now: number) {
@@ -87,8 +88,7 @@ function formatLocationAge(value: string | null | undefined, now: number) {
 export default function LiveMapScreen() {
   const { t } = useTranslation();
   const cameraRef = useRef<any>(null);
-  const hasInitialFitRef =
-  useRef(false);
+  const hasInitialFitRef = useRef(false);
   const { user } = useAuth();
   const [locations, setLocations] = useState<DriverLocation[]>([]);
 
@@ -116,218 +116,179 @@ export default function LiveMapScreen() {
   }, []);
 
   useEffect(() => {
-  locationsRef.current = locations;
-}, [locations]);
+    locationsRef.current = locations;
+  }, [locations]);
 
   /*
    * INITIAL LOCATION LOAD
    */
 
-const loadLocations = useCallback(async () => {
-  const request = ++loadRequestRef.current;
+  const loadLocations = useCallback(async () => {
+    const request = ++loadRequestRef.current;
 
-  setError(null);
-  setIsLoading(true);
+    setError(null);
+    setIsLoading(true);
 
-  try {
-    const [
-      locationsResult,
-      driversResult,
-      shiftResult,
-    ] = await Promise.allSettled([
-      getMyDriversLocations(),
-      getMyDrivers(),
-      getActiveShift(),
-    ]);
+    try {
+      const [locationsResult, driversResult, shiftResult] =
+        await Promise.allSettled([
+          getMyDriversLocations(),
+          getMyDrivers(),
+          getActiveShift(),
+        ]);
 
-    if (request !== loadRequestRef.current) {
-      return;
-    }
+      if (request !== loadRequestRef.current) {
+        return;
+      }
 
-    // 1. LOAD GPS LOCATIONS
-    if (locationsResult.status === "fulfilled") {
-      const serverLocations =
-        locationsResult.value.locations ?? [];
+      // 1. LOAD GPS LOCATIONS
+      if (locationsResult.status === "fulfilled") {
+        const serverLocations = locationsResult.value.locations ?? [];
 
         for (const location of serverLocations) {
-  const timestamp = locationTime(
-    location.recordedAt,
-  );
+          const timestamp = locationTime(location.recordedAt);
 
-  console.log("[LiveMap] Driver GPS status:", {
-    driverId: getDriverId(location),
-    recordedAt: location.recordedAt,
-    ageSeconds:
-      timestamp === null
-        ? null
-        : Math.floor(
-            (Date.now() - timestamp) / 1000,
-          ),
-  });
-}
-
-      console.log("[LiveMap] GPS loaded:", {
-        count: serverLocations.length,
-        latestRecordedAt: serverLocations[0]?.recordedAt,
-      });
-
-      setLocations((current) => {
-        const byDriver =
-          new globalThis.Map<string, DriverLocation>();
-
-        // Authorized locations returned by backend.
-        for (const item of serverLocations) {
-          const id = getDriverId(item);
-          if (id) byDriver.set(id, item);
+          console.log("[LiveMap] Driver GPS status:", {
+            driverId: getDriverId(location),
+            recordedAt: location.recordedAt,
+            ageSeconds:
+              timestamp === null
+                ? null
+                : Math.floor((Date.now() - timestamp) / 1000),
+          });
         }
 
-        // Preserve newer socket positions, but only
-        // for drivers returned by the server.
-        for (const item of current) {
-          const id = getDriverId(item);
-          if (!id) continue;
+        console.log("[LiveMap] GPS loaded:", {
+          count: serverLocations.length,
+          latestRecordedAt: serverLocations[0]?.recordedAt,
+        });
 
-          const serverItem = byDriver.get(id);
-          if (!serverItem) continue;
+        setLocations((current) => {
+          const byDriver = new globalThis.Map<string, DriverLocation>();
 
-          const localTime =
-            locationTime(item.recordedAt) ?? 0;
+          // Authorized locations returned by backend.
+          for (const item of serverLocations) {
+            const id = getDriverId(item);
+            if (id) byDriver.set(id, item);
+          }
 
-          const serverTime =
-            locationTime(serverItem.recordedAt) ?? 0;
+          // Preserve newer socket positions, but only
+          // for drivers returned by the server.
+          for (const item of current) {
+            const id = getDriverId(item);
+            if (!id) continue;
 
-          if (localTime > serverTime) {
-            byDriver.set(id, item);
+            const serverItem = byDriver.get(id);
+            if (!serverItem) continue;
+
+            const localTime = locationTime(item.recordedAt) ?? 0;
+
+            const serverTime = locationTime(serverItem.recordedAt) ?? 0;
+
+            if (localTime > serverTime) {
+              byDriver.set(id, item);
+            }
+          }
+
+          return [...byDriver.values()];
+        });
+      } else {
+        console.error("[LiveMap] GPS API failed:", locationsResult.reason);
+
+        setError(
+          getErrorMessage(
+            locationsResult.reason,
+            "Unable to refresh driver locations",
+          ),
+        );
+      }
+
+      // 2. LOAD DRIVER WORKING STATUS
+      if (driversResult.status === "fulfilled") {
+        const statuses: Record<string, boolean> = {};
+
+        for (const driver of driversResult.value.drivers ?? []) {
+          const id = driver._id ?? driver.id;
+
+          if (id) {
+            statuses[id] = driver.workStatus === "working";
           }
         }
 
-        return [...byDriver.values()];
-      });
-    } else {
-      console.error(
-        "[LiveMap] GPS API failed:",
-        locationsResult.reason,
-      );
-
-      setError(
-        getErrorMessage(
-          locationsResult.reason,
-          "Unable to refresh driver locations",
-        ),
-      );
-    }
-
-    // 2. LOAD DRIVER WORKING STATUS
-    if (driversResult.status === "fulfilled") {
-      const statuses: Record<string, boolean> = {};
-
-      for (
-        const driver of
-        driversResult.value.drivers ?? []
-      ) {
-        const id = driver._id ?? driver.id;
-
-        if (id) {
-          statuses[id] =
-            driver.workStatus === "working";
-        }
-      }
-
-      setLiveWorkingStatus((current) => ({
-        ...current,
-        ...statuses,
-      }));
-    } else {
-      console.warn(
-        "[LiveMap] Driver status API failed:",
-        driversResult.reason,
-      );
-    }
-
-    // 3. SUPERVISOR WORKING AS DRIVER
-    if (
-      user?.role === "supervisor" &&
-      user.canDeliverOrders === true &&
-      shiftResult.status === "fulfilled"
-    ) {
-      const supervisorId = user.id;
-
-      if (supervisorId) {
         setLiveWorkingStatus((current) => ({
           ...current,
-          [supervisorId]: Boolean(
-            shiftResult.value?.shift,
-          ),
+          ...statuses,
         }));
+      } else {
+        console.warn(
+          "[LiveMap] Driver status API failed:",
+          driversResult.reason,
+        );
+      }
+
+      // 3. SUPERVISOR WORKING AS DRIVER
+      if (
+        user?.role === "supervisor" &&
+        user.canDeliverOrders === true &&
+        shiftResult.status === "fulfilled"
+      ) {
+        const supervisorId = user.id;
+
+        if (supervisorId) {
+          setLiveWorkingStatus((current) => ({
+            ...current,
+            [supervisorId]: Boolean(shiftResult.value?.shift),
+          }));
+        }
+      }
+    } catch (err) {
+      console.error("[LiveMap] Unexpected loading error:", err);
+
+      setError(getErrorMessage(err, "Unable to load driver locations"));
+    } finally {
+      if (request === loadRequestRef.current) {
+        setIsLoading(false);
       }
     }
-  } catch (err) {
-    console.error(
-      "[LiveMap] Unexpected loading error:",
-      err,
-    );
+  }, [user?.id, user?.role, user?.canDeliverOrders]);
 
-    setError(
-      getErrorMessage(
-        err,
-        "Unable to load driver locations",
-      ),
-    );
-  } finally {
-    if (request === loadRequestRef.current) {
-      setIsLoading(false);
-    }
-  }
-}, [
-  user?.id,
-  user?.role,
-  user?.canDeliverOrders,
-]);
+  useFocusEffect(
+    useCallback(() => {
+      hasInitialFitRef.current = false;
+      setMapReady(false);
+      void loadLocations();
 
-useFocusEffect(
-  useCallback(() => {
-    hasInitialFitRef.current = false;
-    setMapReady(false);
-    void loadLocations();
-
-    return () => {
-      hasInitialFitRef.current =
-        false;
-    };
-  }, [loadLocations]),
-);
+      return () => {
+        hasInitialFitRef.current = false;
+      };
+    }, [loadLocations]),
+  );
   /*
    * Connect and subscribe only while the supervisor screen is focused.
    * HTTP background updates must be broadcast by the backend as
    * driver:location:update for them to appear instantly here.
    */
 
-useFocusEffect(
-  useCallback(() => {
-    let focused = true;
+  useFocusEffect(
+    useCallback(() => {
+      let focused = true;
 
-    // Refresh server locations if an unknown
-    // driver begins transmitting GPS updates.
-    const refreshUnknownDriver = () => {
-      const currentTime = Date.now();
+      // Refresh server locations if an unknown
+      // driver begins transmitting GPS updates.
+      const refreshUnknownDriver = () => {
+        const currentTime = Date.now();
 
-      if (
-        currentTime -
-          lastUnknownDriverRefreshRef.current <
-        10000
-      ) {
-        return;
-      }
+        if (currentTime - lastUnknownDriverRefreshRef.current < 10000) {
+          return;
+        }
 
-      lastUnknownDriverRefreshRef.current =
-        currentTime;
+        lastUnknownDriverRefreshRef.current = currentTime;
 
-      void loadLocations();
-    };
+        void loadLocations();
+      };
 
-    // RECEIVE LIVE GPS UPDATES
-    const removeLocationListener =
-      onDriverLocationUpdate(
+      // RECEIVE LIVE GPS UPDATES
+      const removeLocationListener = onDriverLocationUpdate(
         (update: DriverLiveLocationUpdate) => {
           if (!focused || !update.driverId) {
             return;
@@ -344,8 +305,7 @@ useFocusEffect(
             return;
           }
 
-          const incomingTime =
-            locationTime(update.recordedAt);
+          const incomingTime = locationTime(update.recordedAt);
 
           if (incomingTime === null) {
             return;
@@ -354,16 +314,12 @@ useFocusEffect(
           console.log("[LiveMap] GPS received:", {
             driverId: update.driverId,
             recordedAt: update.recordedAt,
-            ageSeconds: Math.floor(
-              (Date.now() - incomingTime) / 1000,
-            ),
+            ageSeconds: Math.floor((Date.now() - incomingTime) / 1000),
           });
 
-          const knownDriver =
-            locationsRef.current.some(
-              (item) =>
-                getDriverId(item) === update.driverId,
-            );
+          const knownDriver = locationsRef.current.some(
+            (item) => getDriverId(item) === update.driverId,
+          );
 
           if (!knownDriver) {
             console.warn(
@@ -378,8 +334,7 @@ useFocusEffect(
           // Update only if timestamp is newer.
           setLocations((current) => {
             const index = current.findIndex(
-              (item) =>
-                getDriverId(item) === update.driverId,
+              (item) => getDriverId(item) === update.driverId,
             );
 
             if (index === -1) {
@@ -387,13 +342,9 @@ useFocusEffect(
             }
 
             const previous = current[index];
-            const previousTime =
-              locationTime(previous.recordedAt);
+            const previousTime = locationTime(previous.recordedAt);
 
-            if (
-              previousTime !== null &&
-              incomingTime <= previousTime
-            ) {
+            if (previousTime !== null && incomingTime <= previousTime) {
               return current;
             }
 
@@ -419,9 +370,8 @@ useFocusEffect(
         },
       );
 
-    // SHIFT START / END: update working state instantly.
-    const removeShiftListener =
-      onDriverShiftUpdate((update) => {
+      // SHIFT START / END: update working state instantly.
+      const removeShiftListener = onDriverShiftUpdate((update) => {
         if (!focused || !update.driverId) return;
 
         setLiveWorkingStatus((current) => ({
@@ -435,50 +385,39 @@ useFocusEffect(
         }
       });
 
-    // Called on initial connection
-    // and after Socket.IO reconnects.
-    const removeConnectListener =
-      onSocketConnect(() => {
+      // Called on initial connection
+      // and after Socket.IO reconnects.
+      const removeConnectListener = onSocketConnect(() => {
         if (!focused) return;
 
-        console.log(
-          "[LiveMap] Socket connected; syncing GPS",
-        );
+        console.log("[LiveMap] Socket connected; syncing GPS");
 
         void loadLocations();
       });
 
-    void connectSocket().catch((err) => {
-      if (!focused) return;
+      void connectSocket().catch((err) => {
+        if (!focused) return;
 
-      console.error(
-        "[LiveMap] Socket connection failed:",
-        err,
-      );
+        console.error("[LiveMap] Socket connection failed:", err);
 
-      setError(
-        getErrorMessage(
-          err,
-          "Live connection unavailable",
-        ),
-      );
-    });
+        setError(getErrorMessage(err, "Live connection unavailable"));
+      });
 
-    const pollTimer = setInterval(() => {
-      if (focused) {
-        void loadLocations();
-      }
-    }, LOCATION_POLL_MS);
+      const pollTimer = setInterval(() => {
+        if (focused) {
+          void loadLocations();
+        }
+      }, LOCATION_POLL_MS);
 
-    return () => {
-      focused = false;
-      clearInterval(pollTimer);
-      removeLocationListener();
-      removeShiftListener();
-      removeConnectListener();
-    };
-  }, [loadLocations]),
-);
+      return () => {
+        focused = false;
+        clearInterval(pollTimer);
+        removeLocationListener();
+        removeShiftListener();
+        removeConnectListener();
+      };
+    }, [loadLocations]),
+  );
 
   const validLocations = useMemo(() => {
     return locations
@@ -532,90 +471,82 @@ useFocusEffect(
    * FIT ON INITIAL LOAD / DATA
    */
 
-
- const fitAllDrivers = useCallback(() => {
-  if (!cameraRef.current || validLocations.length === 0) return;
-  const currentTime = Date.now();
-  const activeLocations = validLocations.filter((location) => {
-    const driverId = getDriverId(location);
-    return (
-      !!driverId &&
-      isLocationFresh(location.recordedAt, currentTime) &&
-      getDriverWorkingStatus(driverId, getDriver(location), liveWorkingStatus)
-    );
-  });
-  const freshLocations = validLocations.filter((location) =>
-    isLocationFresh(location.recordedAt, currentTime),
-  );
-  const fitLocations =
-    activeLocations.length > 0
-      ? activeLocations
-      : freshLocations.length > 0
-        ? freshLocations
-        : validLocations;
-
-  let west = Infinity, east = -Infinity, south = Infinity, north = -Infinity;
-  for (const location of fitLocations) {
-    west = Math.min(west, location.longitude);
-    east = Math.max(east, location.longitude);
-    south = Math.min(south, location.latitude);
-    north = Math.max(north, location.latitude);
-  }
-
-  console.log("[LiveMap] Fit bounds:", {
-    total: validLocations.length,
-    active: activeLocations.length,
-    fresh: freshLocations.length,
-    used: fitLocations.length,
-    bounds: [west, south, east, north],
-    points: fitLocations.map((l) => [getDriverId(l), l.longitude, l.latitude]),
-  });
-
-  if (east - west < 0.0005 && north - south < 0.0005) {
-    cameraRef.current.easeTo?.({
-      center: [(west + east) / 2, (south + north) / 2],
-      zoom: 14,
-      duration: 600,
+  const fitAllDrivers = useCallback(() => {
+    if (!cameraRef.current || validLocations.length === 0) return;
+    const currentTime = Date.now();
+    const activeLocations = validLocations.filter((location) => {
+      const driverId = getDriverId(location);
+      return (
+        !!driverId &&
+        isLocationFresh(location.recordedAt, currentTime) &&
+        getDriverWorkingStatus(driverId, getDriver(location), liveWorkingStatus)
+      );
     });
-    return;
-  }
+    const freshLocations = validLocations.filter((location) =>
+      isLocationFresh(location.recordedAt, currentTime),
+    );
+    const fitLocations =
+      activeLocations.length > 0
+        ? activeLocations
+        : freshLocations.length > 0
+          ? freshLocations
+          : validLocations;
 
+    let west = Infinity,
+      east = -Infinity,
+      south = Infinity,
+      north = -Infinity;
+    for (const location of fitLocations) {
+      west = Math.min(west, location.longitude);
+      east = Math.max(east, location.longitude);
+      south = Math.min(south, location.latitude);
+      north = Math.max(north, location.latitude);
+    }
 
-  cameraRef.current.fitBounds?.(
-    [west, south, east, north],
-    {
+    console.log("[LiveMap] Fit bounds:", {
+      total: validLocations.length,
+      active: activeLocations.length,
+      fresh: freshLocations.length,
+      used: fitLocations.length,
+      bounds: [west, south, east, north],
+      points: fitLocations.map((l) => [
+        getDriverId(l),
+        l.longitude,
+        l.latitude,
+      ]),
+    });
+
+    if (east - west < 0.0005 && north - south < 0.0005) {
+      cameraRef.current.easeTo?.({
+        center: [(west + east) / 2, (south + north) / 2],
+        zoom: 14,
+        duration: 600,
+      });
+      return;
+    }
+
+    cameraRef.current.fitBounds?.([west, south, east, north], {
       padding: { top: 100, right: 110, bottom: 150, left: 110 },
       duration: 700,
       easing: "ease",
-    },
-  );
- }, [validLocations, liveWorkingStatus]);
+    });
+  }, [validLocations, liveWorkingStatus]);
 
-useEffect(() => {
-  if (
-    !mapReady ||
-    validLocations.length === 0 ||
-    hasInitialFitRef.current
-  ) {
-    return;
-  }
+  useEffect(() => {
+    if (!mapReady || validLocations.length === 0 || hasInitialFitRef.current) {
+      return;
+    }
 
-  const timeout =
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
       fitAllDrivers();
 
-      hasInitialFitRef.current =
-        true;
+      hasInitialFitRef.current = true;
     }, 700);
 
-  return () => {
-    clearTimeout(timeout);
-  };
-}, [
-  mapReady,
-  validLocations.length,
-  fitAllDrivers,
-]);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [mapReady, validLocations.length, fitAllDrivers]);
 
   /*
    * Zoom closely on a tapped driver.
@@ -701,7 +632,7 @@ useEffect(() => {
               onDidFinishLoadingMap={() => setMapReady(true)}
               onPress={() => setSelectedDriverId(null)}
             >
-            <Camera
+              <Camera
                 ref={cameraRef}
                 initialViewState={{
                   center: initialCenter,
@@ -709,7 +640,7 @@ useEffect(() => {
                 }}
                 minZoom={MIN_ZOOM}
                 maxZoom={MAX_ZOOM}
-            />
+              />
 
               {validLocations.map((location) => {
                 const driverId = getDriverId(location);
@@ -791,14 +722,12 @@ useEffect(() => {
                                 {driver?.phone ?? "-"}
                               </Text>
                             </View>
-
-                          
                           </View>
-                            <VehicleBadge
-                              vehicleType={driver?.vehicleType}
-                              isWorking={isWorking}
-                              compact
-                            />
+                          <VehicleBadge
+                            vehicleType={driver?.vehicleType}
+                            isWorking={isWorking}
+                            compact
+                          />
                         </View>
                       </View>
 
@@ -829,24 +758,17 @@ useEffect(() => {
             {/* SHOW ALL */}
 
             {validLocations.length > 0 && (
-            <Pressable
-                onPress={() =>
-                  fitAllDrivers()
-                }
+              <Pressable
+                onPress={() => fitAllDrivers()}
                 style={({ pressed }) => [
                   styles.fitButton,
-                  pressed &&
-                  styles.buttonPressed,
+                  pressed && styles.buttonPressed,
                 ]}
               >
-                <Text
-                style={
-                  styles.fitButtonText
-                }
-                >
-                  {t("location.showAll", "Show All",)}
-              </Text>
-          </Pressable>
+                <Text style={styles.fitButtonText}>
+                  {t("location.showAll", "Show All")}
+                </Text>
+              </Pressable>
             )}
 
             {!!error && validLocations.length > 0 && (
@@ -967,25 +889,31 @@ function DriverLocationCard({
         <View
           style={[
             styles.workingBadge,
-            isWorking && fresh ? styles.workingBadgeActive : styles.workingBadgeInactive,
+            isWorking && fresh
+              ? styles.workingBadgeActive
+              : styles.workingBadgeInactive,
           ]}
         >
           <View
             style={[
               styles.workingDot,
-              isWorking && fresh ? styles.workingDotActive : styles.workingDotInactive,
+              isWorking && fresh
+                ? styles.workingDotActive
+                : styles.workingDotInactive,
             ]}
           />
 
           <Text
             style={[
               styles.workingText,
-              isWorking && fresh ? styles.workingTextActive : styles.workingTextInactive,
+              isWorking && fresh
+                ? styles.workingTextActive
+                : styles.workingTextInactive,
             ]}
           >
             {isWorking
-                ? t("drivers.working", "Working")
-                : t("drivers.notWorking", "Not Working")}
+              ? t("drivers.working", "Working")
+              : t("drivers.notWorking", "Not Working")}
           </Text>
         </View>
 
@@ -997,7 +925,8 @@ function DriverLocationCard({
       <Text
         style={[
           styles.locationAge,
-          !fresh && (isWorking ? styles.locationAgeWaiting : styles.locationAgeStale),
+          !fresh &&
+            (isWorking ? styles.locationAgeWaiting : styles.locationAgeStale),
         ]}
       >
         {fresh

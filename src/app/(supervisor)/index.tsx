@@ -13,15 +13,10 @@ import {
 } from "react-native";
 
 import { router, useFocusEffect } from "expo-router";
-
 import { useTranslation } from "react-i18next";
-
 import { getActiveShift } from "../../api/shiftApi";
-
 import { getSupervisorDriversDashboard } from "../../api/statsApi";
-
 import { AppScreen } from "../../components/AppScreen";
-
 import { useAuth } from "../../hooks/useAuth";
 
 import {
@@ -33,7 +28,6 @@ import {
 } from "../../socket/socket";
 
 import type { SupervisorDashboardDriverItem } from "../../types/stats";
-
 import { getErrorMessage } from "../../utils";
 
 const COLORS = {
@@ -42,13 +36,10 @@ const COLORS = {
   primary: "#07393C",
   secondary: "#2C666E",
   white: "#FFFFFF",
-
   border: "#D6DEDE",
   muted: "#617174",
-
   success: "#166534",
   successLight: "#EAF7EE",
-
   error: "#B91C1C",
   errorLight: "#FDECEC",
 };
@@ -95,7 +86,6 @@ type DashboardDriverRow = {
   };
 };
 
-
 function formatTime(value: string | null | undefined) {
   if (!value) {
     return "--";
@@ -114,7 +104,6 @@ function formatTime(value: string | null | undefined) {
     timeZone: "Asia/Riyadh",
   }).format(date);
 }
-
 
 function formatDuration(seconds: number | null | undefined) {
   const safeSeconds = Math.max(0, Number(seconds) || 0);
@@ -170,9 +159,7 @@ export default function SupervisorHomeScreen() {
 
   const [error, setError] = useState<string | null>(null);
 
-  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Orders already counted optimistically (avoid double counting
   // if the same event arrives twice).
@@ -348,7 +335,6 @@ export default function SupervisorHomeScreen() {
     }, [loadData, user?.id]),
   );
 
- 
   const driverRows: DashboardDriverRow[] = dashboardDrivers.map((item) => ({
     _id: item.driver._id,
 
@@ -372,7 +358,6 @@ export default function SupervisorHomeScreen() {
     todayWork: item.todayWork,
   }));
 
- 
   const supervisorWorkingRow: DashboardDriverRow | null =
     supervisorIsWorking && user
       ? {
@@ -414,13 +399,11 @@ export default function SupervisorHomeScreen() {
         }
       : null;
 
-
   const totalDrivers = driverRows.length;
 
   const actualWorkingDrivers = driverRows.filter((driver) => driver.workingNow);
 
   const notWorkingDrivers = driverRows.filter((driver) => !driver.workingNow);
-
 
   const workingDrivers: DashboardDriverRow[] = supervisorWorkingRow
     ? [supervisorWorkingRow, ...actualWorkingDrivers]
@@ -450,147 +433,144 @@ export default function SupervisorHomeScreen() {
 
   return (
     <SafeAreaProvider>
-    <AppScreen>
-      <View style={styles.screen}>
-        <View style={styles.content}>
-          <View style={styles.heading}>
-            <Text style={styles.title}>
-              {t("supervisor.dashboard", "Supervisor Dashboard")}
-            </Text>
+      <AppScreen>
+        <View style={styles.screen}>
+          <View style={styles.content}>
+            <View style={styles.heading}>
+              <Text style={styles.title}>
+                {t("supervisor.dashboard", "Supervisor Dashboard")}
+              </Text>
 
-            {!!user?.name && <Text style={styles.subtitle}>{user.name}</Text>}
-          </View>
-
-          {isLoading ? (
-            <View style={styles.center}>
-              <ActivityIndicator color={COLORS.primary} />
+              {!!user?.name && <Text style={styles.subtitle}>{user.name}</Text>}
             </View>
-          ) : error ? (
-            <View style={styles.errorBox}>
-              <Text style={styles.errorText}>{error}</Text>
-            </View>
-          ) : (
-            <>
-           
-              <View style={styles.statsRow}>
-                <StatCard
-                  label={t("supervisor.totalDrivers", "Drivers")}
-                  value={String(totalDrivers)}
-                  active={selectedStat === "all"}
-                  onPress={() => setSelectedStat("all")}
-                />
 
-                <StatCard
-                  label={t("supervisor.workingNow", "Working")}
-                  value={String(workingCount)}
-                  active={selectedStat === "working"}
-                  onPress={() => setSelectedStat("working")}
-                />
-
-                <StatCard
-                  label={t("supervisor.notWorking", "Not Working")}
-                  value={String(notWorkingCount)}
-                  active={selectedStat === "notStarted"}
-                  onPress={() => setSelectedStat("notStarted")}
-                />
+            {isLoading ? (
+              <View style={styles.center}>
+                <ActivityIndicator color={COLORS.primary} />
               </View>
+            ) : error ? (
+              <View style={styles.errorBox}>
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            ) : (
+              <>
+                <View style={styles.statsRow}>
+                  <StatCard
+                    label={t("supervisor.totalDrivers", "Drivers")}
+                    value={String(totalDrivers)}
+                    active={selectedStat === "all"}
+                    onPress={() => setSelectedStat("all")}
+                  />
 
-            
-              <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <View style={styles.sectionTitleRow}>
-                    <Text style={styles.sectionTitle}>{sectionTitle}</Text>
+                  <StatCard
+                    label={t("supervisor.workingNow", "Working")}
+                    value={String(workingCount)}
+                    active={selectedStat === "working"}
+                    onPress={() => setSelectedStat("working")}
+                  />
 
-                    <View style={styles.countBadge}>
-                      <Text style={styles.countText}>
-                        {visibleDrivers.length}
+                  <StatCard
+                    label={t("supervisor.notWorking", "Not Working")}
+                    value={String(notWorkingCount)}
+                    active={selectedStat === "notStarted"}
+                    onPress={() => setSelectedStat("notStarted")}
+                  />
+                </View>
+
+                <View style={styles.section}>
+                  <View style={styles.sectionHeader}>
+                    <View style={styles.sectionTitleRow}>
+                      <Text style={styles.sectionTitle}>{sectionTitle}</Text>
+
+                      <View style={styles.countBadge}>
+                        <Text style={styles.countText}>
+                          {visibleDrivers.length}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <Pressable
+                      onPress={() => router.push("/(supervisor)/drivers")}
+                      style={({ pressed }) => [
+                        styles.createDriverButton,
+
+                        pressed && styles.createDriverButtonPressed,
+                      ]}
+                    >
+                      <Text style={styles.createDriverButtonText}>
+                        + {t("drivers.createDriver", "Create Driver")}
+                      </Text>
+                    </Pressable>
+                  </View>
+
+                  {visibleDrivers.length === 0 ? (
+                    <View style={styles.emptyState}>
+                      <Text style={styles.emptyText}>
+                        {selectedStat === "working"
+                          ? t(
+                              "supervisor.noWorkingDrivers",
+                              "No drivers are working",
+                            )
+                          : selectedStat === "notStarted"
+                            ? t(
+                                "supervisor.allDriversStarted",
+                                "All drivers are working",
+                              )
+                            : t("supervisor.noDrivers", "No drivers found")}
                       </Text>
                     </View>
-                  </View>
-
-                  <Pressable
-                    onPress={() => router.push("/(supervisor)/drivers")}
-                    style={({ pressed }) => [
-                      styles.createDriverButton,
-
-                      pressed && styles.createDriverButtonPressed,
-                    ]}
-                  >
-                    <Text style={styles.createDriverButtonText}>
-                      + {t("drivers.createDriver", "Create Driver")}
-                    </Text>
-                  </Pressable>
+                  ) : (
+                    <ScrollView
+                      style={styles.driverList}
+                      contentContainerStyle={styles.driverListContent}
+                      nestedScrollEnabled
+                      showsVerticalScrollIndicator
+                    >
+                      {visibleDrivers.map((driver) => (
+                        <DriverRow key={driver._id} driver={driver} />
+                      ))}
+                    </ScrollView>
+                  )}
                 </View>
 
-                {visibleDrivers.length === 0 ? (
-                  <View style={styles.emptyState}>
-                    <Text style={styles.emptyText}>
-                      {selectedStat === "working"
-                        ? t(
-                            "supervisor.noWorkingDrivers",
-                            "No drivers are working",
-                          )
-                        : selectedStat === "notStarted"
-                          ? t(
-                              "supervisor.allDriversStarted",
-                              "All drivers are working",
-                            )
-                          : t("supervisor.noDrivers", "No drivers found")}
-                    </Text>
+                <View
+                  style={[
+                    styles.quickActionsContainer,
+                    { paddingBottom: insets.bottom - 10 },
+                  ]}
+                >
+                  <View style={styles.actions}>
+                    <DashboardButton
+                      title={t("supervisor.allDrivers", "Drivers")}
+                      onPress={() => router.push("/(supervisor)/drivers")}
+                    />
+
+                    <DashboardButton
+                      title={t("supervisor.liveMap", "Live Map")}
+                      onPress={() => router.push("/(supervisor)/live-map")}
+                    />
+
+                    <DashboardButton
+                      title={t("stats.title", "Stats")}
+                      onPress={() => router.push("/(supervisor)/stats")}
+                    />
+
+                    <DashboardButton
+                      title={t("orders.title", "Orders")}
+                      onPress={() => router.push("/(supervisor)/orders")}
+                    />
+
+                    <DashboardButton
+                      title={t("issues.title", "Issues")}
+                      onPress={() => router.push("/(supervisor)/issues")}
+                    />
                   </View>
-                ) : (
-                  <ScrollView
-                    style={styles.driverList}
-                    contentContainerStyle={styles.driverListContent}
-                    nestedScrollEnabled
-                    showsVerticalScrollIndicator
-                  >
-                    {visibleDrivers.map((driver) => (
-                      <DriverRow key={driver._id} driver={driver} />
-                    ))}
-                  </ScrollView>
-                )}
-              </View>
-
-            
-              <View   style={[
-    styles.quickActionsContainer,
-    { paddingBottom: insets.bottom - 10 },
-  ]}
->
-
-                <View style={styles.actions}>
-                  <DashboardButton
-                    title={t("supervisor.allDrivers", "Drivers")}
-                    onPress={() => router.push("/(supervisor)/drivers")}
-                  />
-
-                  <DashboardButton
-                    title={t("supervisor.liveMap", "Live Map")}
-                    onPress={() => router.push("/(supervisor)/live-map")}
-                  />
-
-                  <DashboardButton
-                    title={t("stats.title", "Stats")}
-                    onPress={() => router.push("/(supervisor)/stats")}
-                  />
-
-                  <DashboardButton
-                    title={t("orders.title", "Orders")}
-                    onPress={() => router.push("/(supervisor)/orders")}
-                  />
-
-                  <DashboardButton
-                    title={t("issues.title", "Issues")}
-                    onPress={() => router.push("/(supervisor)/issues")}
-                  />
                 </View>
-              </View>
-            </>
-          )}
+              </>
+            )}
+          </View>
         </View>
-      </View>
-    </AppScreen>
+      </AppScreen>
     </SafeAreaProvider>
   );
 }
@@ -626,7 +606,6 @@ function DriverRow({ driver }: { driver: DashboardDriverRow }) {
         pressed && styles.driverRowPressed,
       ]}
     >
-   
       <View style={styles.driverTopRow}>
         <View style={styles.driverAvatar}>
           {driver.profilePictureUrl ? (
@@ -666,9 +645,9 @@ function DriverRow({ driver }: { driver: DashboardDriverRow }) {
             />
 
             <DriverMetric
-            label={t("supervisor.deliveredMonth", "Month")}
-            value={String(driver.orders.deliveredThisMonth)}
-          />
+              label={t("supervisor.deliveredMonth", "Month")}
+              value={String(driver.orders.deliveredThisMonth)}
+            />
           </View>
         )}
 
@@ -701,13 +680,8 @@ function DriverRow({ driver }: { driver: DashboardDriverRow }) {
         )}
       </View>
 
-   
       {!isSupervisor && (
         <View style={styles.driverMetrics}>
-        
-
-          
-
           <DriverMetric
             label={t("supervisor.firstShift", "Start")}
             value={formatTime(driver.todayWork.firstShiftStartedAt)}
@@ -817,7 +791,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.light,
   },
 
-
   content: {
     flex: 1,
     width: "100%",
@@ -862,7 +835,6 @@ const styles = StyleSheet.create({
     color: COLORS.error,
   },
 
- 
   statsRow: {
     flexDirection: "row",
     gap: 7,
@@ -983,7 +955,6 @@ const styles = StyleSheet.create({
     color: COLORS.white,
   },
 
- 
   driverList: {
     flex: 1,
     minHeight: 0,
@@ -992,7 +963,6 @@ const styles = StyleSheet.create({
   driverListContent: {
     flexGrow: 0,
   },
-
 
   driverRow: {
     minHeight: 82,
@@ -1034,9 +1004,9 @@ const styles = StyleSheet.create({
     paddingRight: 20,
   },
 
-   driverInfoCount: {
+  driverInfoCount: {
     flex: 1,
-    flexDirection:"row",
+    flexDirection: "row",
     minWidth: 0,
     paddingRight: 6,
   },
@@ -1093,7 +1063,6 @@ const styles = StyleSheet.create({
     color: COLORS.error,
   },
 
-
   driverMetrics: {
     flexDirection: "row",
     marginTop: 7,
@@ -1140,9 +1109,9 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
     textAlign: "center",
   },
-quickActionsContainer: {
-  flexShrink: 0,
-},
+  quickActionsContainer: {
+    flexShrink: 0,
+  },
 
   actions: {
     flexDirection: "row",

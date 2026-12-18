@@ -21,7 +21,9 @@ import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ImagePlus, Pencil, Trash2, X } from "lucide-react-native";
 import { AppScreen } from "../../components/AppScreen";
-import DriverCamera, { type DriverCameraPhoto } from "../../components/DriverCamera";
+import DriverCamera, {
+  type DriverCameraPhoto,
+} from "../../components/DriverCamera";
 
 import {
   cancelOrder,
@@ -83,7 +85,6 @@ function getFriendlyOrderError(error: unknown, fallback: string) {
 
   const normalized = raw.toLowerCase();
 
-
   if (
     normalized.includes("activityresultlauncher") ||
     normalized.includes("illegalstateexception") ||
@@ -122,139 +123,137 @@ function getFriendlyOrderError(error: unknown, fallback: string) {
 export default function DriverHomeScreen() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const DAILY_DELIVERY_TARGET =
-  user?.vehicleType === "car" ? 17 : 14;
+  const DAILY_DELIVERY_TARGET = user?.vehicleType === "car" ? 17 : 14;
   const { language } = useLanguage();
 
-  
-const {
-  isWorking,
-  isShiftReady,
-  timer,
-  startShift,
-  endShift,
-  isStarting,
-  isEnding,
-} = useShift(language);
+  const {
+    isWorking,
+    isShiftReady,
+    timer,
+    startShift,
+    endShift,
+    isStarting,
+    isEnding,
+  } = useShift(language);
 
-const { startTracking } = useLocationTracking({
-  enabled: isWorking,
-  ready: isShiftReady,
-  intervalMs: 3000,
-  distanceInterval: 0,
-});
-
-const locationPromptActiveRef = useRef(false);
-
-const requireAlwaysLocation = useCallback(async () => {
-  if (await hasAlwaysLocationPermission()) {
-    return true;
-  }
-
-  if (locationPromptActiveRef.current) {
-    return false;
-  }
-
-  locationPromptActiveRef.current = true;
-
-  const confirm = (message: string, confirmLabel: string) =>
-    new Promise<boolean>((resolve) => {
-      Alert.alert(
-        t("location.alwaysRequiredTitle", "Allow location all the time"),
-        message,
-        [
-          {
-            text: t("location.notNow", "Not now"),
-            style: "cancel",
-            onPress: () => resolve(false),
-          },
-          {
-            text: confirmLabel,
-            onPress: () => resolve(true),
-          },
-        ],
-        { cancelable: false },
-      );
-    });
-
-  try {
-    if (await canRequestAlwaysLocationPermission()) {
-      const accepted = await confirm(
-        t(
-          "location.alwaysRequiredMessage",
-          "Spark Go shares your live location with your supervisor during your shift, including when the app is closed or not in use. Choose \"Allow all the time\" on the next screen.",
-        ),
-        t("location.continue", "Continue"),
-      );
-
-      if (!accepted) {
-        return false;
-      }
-
-      if (await requestAlwaysLocationPermission()) {
-        return true;
-      }
-    }
-
-    const openSettings = await confirm(
-      t(
-        "location.alwaysDeniedMessage",
-        "Location is not set to \"Allow all the time\". Open Settings, go to Permissions > Location, and choose \"Allow all the time\".",
-      ),
-      t("location.openSettings", "Open Settings"),
-    );
-
-    if (openSettings) {
-      await Linking.openSettings();
-    }
-
-    return false;
-  } finally {
-    locationPromptActiveRef.current = false;
-  }
-}, [t]);
-
-useEffect(() => {
-  if (!isWorking || !isShiftReady) {
-    return;
-  }
-
-  const checkPermission = () => {
-    void requireAlwaysLocation()
-      .then((granted) => {
-        if (granted) {
-          void startTracking();
-        }
-      })
-      .catch((error) => {
-        console.warn("[Location] Permission check failed:", error);
-      });
-  };
-
-  checkPermission();
-
-  const listener = AppState.addEventListener("change", (state) => {
-    if (state === "active") {
-      checkPermission();
-    }
+  const { startTracking } = useLocationTracking({
+    enabled: isWorking,
+    ready: isShiftReady,
+    intervalMs: 3000,
+    distanceInterval: 0,
   });
 
-  return () => {
-    listener.remove();
-  };
-}, [isWorking, isShiftReady, requireAlwaysLocation, startTracking]);
+  const locationPromptActiveRef = useRef(false);
 
-const MIN_SHIFT_SECONDS = 30 * 60;
+  const requireAlwaysLocation = useCallback(async () => {
+    if (await hasAlwaysLocationPermission()) {
+      return true;
+    }
 
-const shiftElapsedSeconds = timer
-  .split(":")
-  .reduce((total, part) => total * 60 + Number(part), 0);
+    if (locationPromptActiveRef.current) {
+      return false;
+    }
 
-const canEndShift =
-  isWorking &&
-  isShiftReady &&
-  Number.isFinite(shiftElapsedSeconds) &&
-  shiftElapsedSeconds >= MIN_SHIFT_SECONDS;
+    locationPromptActiveRef.current = true;
+
+    const confirm = (message: string, confirmLabel: string) =>
+      new Promise<boolean>((resolve) => {
+        Alert.alert(
+          t("location.alwaysRequiredTitle", "Allow location all the time"),
+          message,
+          [
+            {
+              text: t("location.notNow", "Not now"),
+              style: "cancel",
+              onPress: () => resolve(false),
+            },
+            {
+              text: confirmLabel,
+              onPress: () => resolve(true),
+            },
+          ],
+          { cancelable: false },
+        );
+      });
+
+    try {
+      if (await canRequestAlwaysLocationPermission()) {
+        const accepted = await confirm(
+          t(
+            "location.alwaysRequiredMessage",
+            'Spark Go shares your live location with your supervisor during your shift, including when the app is closed or not in use. Choose "Allow all the time" on the next screen.',
+          ),
+          t("location.continue", "Continue"),
+        );
+
+        if (!accepted) {
+          return false;
+        }
+
+        if (await requestAlwaysLocationPermission()) {
+          return true;
+        }
+      }
+
+      const openSettings = await confirm(
+        t(
+          "location.alwaysDeniedMessage",
+          'Location is not set to "Allow all the time". Open Settings, go to Permissions > Location, and choose "Allow all the time".',
+        ),
+        t("location.openSettings", "Open Settings"),
+      );
+
+      if (openSettings) {
+        await Linking.openSettings();
+      }
+
+      return false;
+    } finally {
+      locationPromptActiveRef.current = false;
+    }
+  }, [t]);
+
+  useEffect(() => {
+    if (!isWorking || !isShiftReady) {
+      return;
+    }
+
+    const checkPermission = () => {
+      void requireAlwaysLocation()
+        .then((granted) => {
+          if (granted) {
+            void startTracking();
+          }
+        })
+        .catch((error) => {
+          console.warn("[Location] Permission check failed:", error);
+        });
+    };
+
+    checkPermission();
+
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        checkPermission();
+      }
+    });
+
+    return () => {
+      listener.remove();
+    };
+  }, [isWorking, isShiftReady, requireAlwaysLocation, startTracking]);
+
+  const MIN_SHIFT_SECONDS = 30 * 60;
+
+  const shiftElapsedSeconds = timer
+    .split(":")
+    .reduce((total, part) => total * 60 + Number(part), 0);
+
+  const canEndShift =
+    isWorking &&
+    isShiftReady &&
+    Number.isFinite(shiftElapsedSeconds) &&
+    shiftElapsedSeconds >= MIN_SHIFT_SECONDS;
 
   const [activeOrders, setActiveOrders] = useState<Order[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -295,18 +294,16 @@ const canEndShift =
   const [orderElapsedSeconds, setOrderElapsedSeconds] = useState(0);
   const [finishShiftVisible, setFinishShiftVisible] = useState(false);
 
-  
-
-
-
-const [todayDelivered, setTodayDelivered] = useState<number | null>(null);
-const [checkingShiftEnd, setCheckingShiftEnd] = useState(false);
+  const [todayDelivered, setTodayDelivered] = useState<number | null>(null);
+  const [checkingShiftEnd, setCheckingShiftEnd] = useState(false);
   const [isLoadingOrder, setIsLoadingOrder] = useState(true);
   const [orderError, setOrderError] = useState<string | null>(null);
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const cameraOpeningRef = useRef(false);
   const [isOpeningCamera, setIsOpeningCamera] = useState(false);
-  const [cameraType, setCameraType] = useState<"pickup" | "delivery" | null>(null);
+  const [cameraType, setCameraType] = useState<"pickup" | "delivery" | null>(
+    null,
+  );
   const [cameraOrderId, setCameraOrderId] = useState<string | null>(null);
   const [cameraPermissionGranted, setCameraPermissionGranted] = useState(false);
 
@@ -323,9 +320,7 @@ const [checkingShiftEnd, setCheckingShiftEnd] = useState(false);
         ? [response.order]
         : [];
 
-    return list.filter(
-      (order) => order?._id && order.status === "picked_up",
-    );
+    return list.filter((order) => order?._id && order.status === "picked_up");
   }, []);
 
   const recoverPickupOrder = useCallback(
@@ -349,47 +344,36 @@ const [checkingShiftEnd, setCheckingShiftEnd] = useState(false);
     [fetchActiveOrders],
   );
 
+  const loadOrders = useCallback(async () => {
+    setIsLoadingOrder(true);
 
-const loadOrders = useCallback(async () => {
-  setIsLoadingOrder(true);
+    try {
+      // Load active orders independently
+      const list = await fetchActiveOrders();
+      setActiveOrders(list);
+      console.log("[ORDER] Active orders loaded:", list.length);
+      setOrderError(null);
+    } catch (error) {
+      console.error("[ORDER] Active order loading failed:", error);
 
-  try {
-    // Load active orders independently
-    const list = await fetchActiveOrders();
-    setActiveOrders(list);
-    console.log("[ORDER] Active orders loaded:", list.length);
-    setOrderError(null);
-  } catch (error) {
-    console.error(
-      "[ORDER] Active order loading failed:",
-      error,
-    );
-
-    setOrderError(
-      getFriendlyOrderError(
-        error,
-        t(
-          "driver.activeOrderFailed",
-          "Unable to load active delivery",
+      setOrderError(
+        getFriendlyOrderError(
+          error,
+          t("driver.activeOrderFailed", "Unable to load active delivery"),
         ),
-      ),
-    );
-  }
+      );
+    }
 
-  try {
-    // Order history failure must not block delivery
-    const ordersResponse = await getMyOrders();
-    setOrders(ordersResponse.orders ?? []);
-  } catch (error) {
-    console.error(
-      "[ORDER] History loading failed:",
-      error,
-    );
-  } finally {
-    setIsLoadingOrder(false);
-  }
-}, [t, fetchActiveOrders]);
-
+    try {
+      // Order history failure must not block delivery
+      const ordersResponse = await getMyOrders();
+      setOrders(ordersResponse.orders ?? []);
+    } catch (error) {
+      console.error("[ORDER] History loading failed:", error);
+    } finally {
+      setIsLoadingOrder(false);
+    }
+  }, [t, fetchActiveOrders]);
 
   const loadShifts = useCallback(async () => {
     try {
@@ -500,7 +484,7 @@ const loadOrders = useCallback(async () => {
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes:  ["images"],
+        mediaTypes: ["images"],
         allowsMultipleSelection: true,
         selectionLimit: remaining,
         quality: 1,
@@ -547,48 +531,48 @@ const loadOrders = useCallback(async () => {
     }
   };
 
-const handleEndShift = async () => {
-  if (isEnding || checkingShiftEnd || !canEndShift) {
-    return;
-  }
-
-  try {
-    setCheckingShiftEnd(true);
-    setTodayDelivered(null);
-    const response = await getMyDashboardStats();
-    const delivered = response.stats.today.orders.delivered;
-
-    if (!Number.isFinite(delivered)) {
-      throw new Error("Invalid delivery count");
+  const handleEndShift = async () => {
+    if (isEnding || checkingShiftEnd || !canEndShift) {
+      return;
     }
 
-    setTodayDelivered(delivered);
-    setFinishShiftVisible(true);
-  } catch (error) {
-    Alert.alert(
-      t("common.error", "Error"),
-      t(
-        "shifts.deliveryCountFailed",
-        "Unable to verify today's deliveries. Please try again.",
-      ),
-    );
-  } finally {
-    setCheckingShiftEnd(false);
-  }
-};
+    try {
+      setCheckingShiftEnd(true);
+      setTodayDelivered(null);
+      const response = await getMyDashboardStats();
+      const delivered = response.stats.today.orders.delivered;
+
+      if (!Number.isFinite(delivered)) {
+        throw new Error("Invalid delivery count");
+      }
+
+      setTodayDelivered(delivered);
+      setFinishShiftVisible(true);
+    } catch (error) {
+      Alert.alert(
+        t("common.error", "Error"),
+        t(
+          "shifts.deliveryCountFailed",
+          "Unable to verify today's deliveries. Please try again.",
+        ),
+      );
+    } finally {
+      setCheckingShiftEnd(false);
+    }
+  };
 
   const confirmEndShift = async () => {
-  if (isEnding || !canEndShift) {
-    return;
-  }
+    if (isEnding || !canEndShift) {
+      return;
+    }
 
-  try {
-    setFinishShiftVisible(false);
-    await endShift();
-  } catch {
-    // Handled by hook
-  }
-};
+    try {
+      setFinishShiftVisible(false);
+      await endShift();
+    } catch {
+      // Handled by hook
+    }
+  };
 
   const takeOrderPhoto = async (
     type: "pickup" | "delivery",
@@ -636,10 +620,12 @@ const handleEndShift = async () => {
         );
         return;
       }
-      setCameraOrderId(type === "delivery" ? orderId ?? null : null);
+      setCameraOrderId(type === "delivery" ? (orderId ?? null) : null);
       setCameraType(type);
     } catch (error) {
-      setOrderError(getFriendlyOrderError(error, "Unable to access the camera."));
+      setOrderError(
+        getFriendlyOrderError(error, "Unable to access the camera."),
+      );
     } finally {
       cameraOpeningRef.current = false;
       setIsOpeningCamera(false);
@@ -653,7 +639,6 @@ const handleEndShift = async () => {
     setCameraOrderId(null);
     setIsOpeningCamera(false);
   };
-
 
   const handleCameraPhotoReady = (photo: DriverCameraPhoto) => {
     const type = cameraType;
@@ -726,30 +711,27 @@ const handleEndShift = async () => {
       // New Order card is ready for the next pickup.
       resetNewOrderForm();
     } catch (error) {
-  console.error("[PICKUP] Upload failed:", error);
+      console.error("[PICKUP] Upload failed:", error);
 
-  const recovered = await recoverPickupOrder(capturedPhoto);
+      const recovered = await recoverPickupOrder(capturedPhoto);
 
-  if (recovered) {
-    setOrderError(null);
-    resetNewOrderForm();
-    return;
-  }
+      if (recovered) {
+        setOrderError(null);
+        resetNewOrderForm();
+        return;
+      }
 
-  setPickupPhoto(null);
+      setPickupPhoto(null);
 
-  setOrderError(
-    getFriendlyOrderError(
-      error,
-      t(
-        "orders.pickupUploadFailed",
-        "Unable to save pickup photo",
-      ),
-    ),
-  );
-} finally {
-  setUploadingPickup(false);
-}
+      setOrderError(
+        getFriendlyOrderError(
+          error,
+          t("orders.pickupUploadFailed", "Unable to save pickup photo"),
+        ),
+      );
+    } finally {
+      setUploadingPickup(false);
+    }
   };
 
   const processDeliveryInBackground = async (
@@ -784,7 +766,11 @@ const handleEndShift = async () => {
       );
 
       // If the server says it's no longer active, resync.
-      if (getErrorMessage(error, "").toLowerCase().includes("active order not found")) {
+      if (
+        getErrorMessage(error, "")
+          .toLowerCase()
+          .includes("active order not found")
+      ) {
         void fetchActiveOrders()
           .then(setActiveOrders)
           .catch(() => undefined);
@@ -1018,21 +1004,23 @@ const handleEndShift = async () => {
       <DriverCamera
         visible={cameraType !== null}
         cameraPermissionGranted={cameraPermissionGranted}
-        title={cameraType === "delivery"
-          ? t("orders.deliveryPhoto", "Delivery Photo")
-          : t("orders.pickup", "Pickup Photo")}
+        title={
+          cameraType === "delivery"
+            ? t("orders.deliveryPhoto", "Delivery Photo")
+            : t("orders.pickup", "Pickup Photo")
+        }
         onClose={closeOrderCamera}
         onPhotoReady={handleCameraPhotoReady}
         uploading={uploadingPickup || uploadingDelivery}
       />
       <FinishShiftModal
-      visible={finishShiftVisible}
-      timer={timer}
-      isEnding={isEnding}
-      todayDelivered={todayDelivered}
-      dailyTarget={DAILY_DELIVERY_TARGET}
-      onContinue={() => setFinishShiftVisible(false)}
-      onFinish={() => void confirmEndShift()}
+        visible={finishShiftVisible}
+        timer={timer}
+        isEnding={isEnding}
+        todayDelivered={todayDelivered}
+        dailyTarget={DAILY_DELIVERY_TARGET}
+        onContinue={() => setFinishShiftVisible(false)}
+        onFinish={() => void confirmEndShift()}
       />
 
       <CancelOrderModal
@@ -1481,16 +1469,14 @@ function ShiftControl({
   timer: string;
   isStarting: boolean;
   isEnding: boolean;
-  checkingShiftEnd:boolean;
+  checkingShiftEnd: boolean;
   canEndShift: boolean;
   onStart: () => void;
   onEnd: () => void;
 }) {
   const { t } = useTranslation();
 
- const loading = isWorking
-  ? isEnding || checkingShiftEnd
-  : isStarting;
+  const loading = isWorking ? isEnding || checkingShiftEnd : isStarting;
 
   return (
     <Pressable
@@ -1500,8 +1486,7 @@ function ShiftControl({
         styles.shiftButton,
         isWorking && styles.shiftButtonWorking,
         pressed && styles.shiftButtonPressed,
-        (loading || (isWorking && !canEndShift)) &&
-  styles.disabledButton,
+        (loading || (isWorking && !canEndShift)) && styles.disabledButton,
       ]}
     >
       {loading ? (
@@ -1542,9 +1527,7 @@ function FinishShiftModal({
   onFinish: () => void;
 }) {
   const { t } = useTranslation();
-  const belowTarget =
-    todayDelivered !== null &&
-    todayDelivered < dailyTarget;
+  const belowTarget = todayDelivered !== null && todayDelivered < dailyTarget;
 
   return (
     <Modal
@@ -1568,35 +1551,31 @@ function FinishShiftModal({
             )}
           </Text>
 
-            {belowTarget && (
-  <View style={styles.deliveryWarningBox}>
-    <Text style={styles.deliveryWarningTitle}>
-      {t(
-        "shifts.targetNotReached",
-        "Daily Delivery Target Not Reached",
-      )}
-    </Text>
+          {belowTarget && (
+            <View style={styles.deliveryWarningBox}>
+              <Text style={styles.deliveryWarningTitle}>
+                {t(
+                  "shifts.targetNotReached",
+                  "Daily Delivery Target Not Reached",
+                )}
+              </Text>
 
-    <Text style={styles.deliveryWarningText}>
-      {t(
-        "shifts.targetWarning",
-        "You haven't completed today's delivery target.",
-      )}
-    </Text>
+              <Text style={styles.deliveryWarningText}>
+                {t(
+                  "shifts.targetWarning",
+                  "You haven't completed today's delivery target.",
+                )}
+              </Text>
 
-    <Text style={styles.deliveryWarningCount}>
-      {todayDelivered} / {dailyTarget}
-    </Text>
+              <Text style={styles.deliveryWarningCount}>
+                {todayDelivered} / {dailyTarget}
+              </Text>
 
-    <Text style={styles.deliveryWarningText}>
-      {t(
-        "shifts.finishAnyway",
-        "You can still end your shift.",
-      )}
-    </Text>
-  </View>
-)}
-
+              <Text style={styles.deliveryWarningText}>
+                {t("shifts.finishAnyway", "You can still end your shift.")}
+              </Text>
+            </View>
+          )}
 
           <View style={styles.finishShiftTime}>
             <Text style={styles.finishShiftTimeLabel}>
@@ -3463,36 +3442,35 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(185,28,28,0.07)",
   },
 
-
   deliveryWarningBox: {
-  width: "100%",
-  marginTop: 14,
-  padding: 12,
-  borderRadius: 10,
-  borderWidth: 1,
-  borderColor: "#FCD34D",
-  backgroundColor: "#FFFBEB",
-  alignItems: "center",
-},
+    width: "100%",
+    marginTop: 14,
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#FCD34D",
+    backgroundColor: "#FFFBEB",
+    alignItems: "center",
+  },
 
-deliveryWarningTitle: {
-  fontSize: 12,
-  fontWeight: "900",
-  color: "#92400E",
-  textAlign: "center",
-},
+  deliveryWarningTitle: {
+    fontSize: 12,
+    fontWeight: "900",
+    color: "#92400E",
+    textAlign: "center",
+  },
 
-deliveryWarningText: {
-  marginTop: 6,
-  fontSize: 10,
-  color: "#92400E",
-  textAlign: "center",
-},
+  deliveryWarningText: {
+    marginTop: 6,
+    fontSize: 10,
+    color: "#92400E",
+    textAlign: "center",
+  },
 
-deliveryWarningCount: {
-  marginTop: 8,
-  fontSize: 20,
-  fontWeight: "900",
-  color: "#B45309",
-},
+  deliveryWarningCount: {
+    marginTop: 8,
+    fontSize: 20,
+    fontWeight: "900",
+    color: "#B45309",
+  },
 });

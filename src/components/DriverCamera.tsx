@@ -1,7 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator, Alert, Image, Modal, Pressable,
-  StyleSheet, Text, View,
+  ActivityIndicator,
+  Alert,
+  Image,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { CameraView, type FlashMode } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
@@ -65,40 +71,44 @@ export default function DriverCamera({
     }
   }, [visible]);
 
-  const prepareImage = useCallback(async (raw: RawPhoto): Promise<DriverCameraPhoto> => {
-    // The camera already produces a JPEG at reduced quality. If its
-    // dimensions fit, reuse it without a second JPEG encode.
-    if (raw.source === "camera" && raw.width <= MAX_IMAGE_WIDTH) {
+  const prepareImage = useCallback(
+    async (raw: RawPhoto): Promise<DriverCameraPhoto> => {
+      // The camera already produces a JPEG at reduced quality. If its
+      // dimensions fit, reuse it without a second JPEG encode.
+      if (raw.source === "camera" && raw.width <= MAX_IMAGE_WIDTH) {
+        return {
+          ...raw,
+          name: `spark-go-${Date.now()}.jpg`,
+          mimeType: "image/jpeg",
+        };
+      }
+
+      // Gallery images may be HEIC/PNG, so always normalize them to JPEG.
+      const context = ImageManipulator.manipulate(raw.uri);
+      if (raw.width > MAX_IMAGE_WIDTH) {
+        context.resize({ width: MAX_IMAGE_WIDTH, height: null });
+      }
+      const rendered = await context.renderAsync();
+      const saved = await rendered.saveAsync({
+        compress: JPEG_QUALITY,
+        format: SaveFormat.JPEG,
+      });
       return {
-        ...raw,
+        uri: saved.uri,
+        width: saved.width,
+        height: saved.height,
         name: `spark-go-${Date.now()}.jpg`,
         mimeType: "image/jpeg",
+        source: raw.source,
+        capturedAt: raw.capturedAt,
       };
-    }
-
-    // Gallery images may be HEIC/PNG, so always normalize them to JPEG.
-    const context = ImageManipulator.manipulate(raw.uri);
-    if (raw.width > MAX_IMAGE_WIDTH) {
-      context.resize({ width: MAX_IMAGE_WIDTH, height: null });
-    }
-    const rendered = await context.renderAsync();
-    const saved = await rendered.saveAsync({
-      compress: JPEG_QUALITY,
-      format: SaveFormat.JPEG,
-    });
-    return {
-      uri: saved.uri,
-      width: saved.width,
-      height: saved.height,
-      name: `spark-go-${Date.now()}.jpg`,
-      mimeType: "image/jpeg",
-      source: raw.source,
-      capturedAt: raw.capturedAt,
-    };
-  }, []);
+    },
+    [],
+  );
 
   const takePhoto = async () => {
-    if (!cameraReady || !cameraRef.current || busy || operationRef.current) return;
+    if (!cameraReady || !cameraRef.current || busy || operationRef.current)
+      return;
     operationRef.current = true;
     setProcessing(true);
     try {
@@ -156,7 +166,9 @@ export default function DriverCamera({
   };
 
   const cycleFlash = () => {
-    setFlash((current) => current === "off" ? "on" : current === "on" ? "auto" : "off");
+    setFlash((current) =>
+      current === "off" ? "on" : current === "on" ? "auto" : "off",
+    );
   };
 
   const retakePhoto = () => {
@@ -174,7 +186,10 @@ export default function DriverCamera({
       await onPhotoReady(prepared);
     } catch (error) {
       console.error("[CAMERA] Photo preparation failed:", error);
-      Alert.alert("Photo Error", "Unable to prepare the photo. Please try again.");
+      Alert.alert(
+        "Photo Error",
+        "Unable to prepare the photo. Please try again.",
+      );
     } finally {
       operationRef.current = false;
       setProcessing(false);
@@ -195,7 +210,11 @@ export default function DriverCamera({
     >
       <View style={styles.container}>
         <View style={styles.header}>
-          <Pressable onPress={closeCamera} disabled={busy} style={styles.headerButton}>
+          <Pressable
+            onPress={closeCamera}
+            disabled={busy}
+            style={styles.headerButton}
+          >
             <Text style={styles.headerButtonText}>Close</Text>
           </Pressable>
           <Text style={styles.title}>{title}</Text>
@@ -204,10 +223,16 @@ export default function DriverCamera({
 
         <View style={styles.previewContainer}>
           {photo ? (
-            <Image source={{ uri: photo.uri }} style={styles.preview} resizeMode="contain" />
+            <Image
+              source={{ uri: photo.uri }}
+              style={styles.preview}
+              resizeMode="contain"
+            />
           ) : !cameraPermissionGranted ? (
             <View style={styles.center}>
-              <Text style={styles.permissionText}>Camera access is not granted.</Text>
+              <Text style={styles.permissionText}>
+                Camera access is not granted.
+              </Text>
               <Pressable style={styles.secondaryButton} onPress={openGallery}>
                 <Text style={styles.secondaryText}>Choose from Gallery</Text>
               </Pressable>
@@ -229,16 +254,40 @@ export default function DriverCamera({
                 }}
               />
               <View style={styles.topControls}>
-                <Pressable style={styles.controlButton} disabled={busy} onPress={cycleFlash}>
-                  <Text style={styles.controlText}>Flash: {flash.toUpperCase()}</Text>
+                <Pressable
+                  style={styles.controlButton}
+                  disabled={busy}
+                  onPress={cycleFlash}
+                >
+                  <Text style={styles.controlText}>
+                    Flash: {flash.toUpperCase()}
+                  </Text>
                 </Pressable>
               </View>
               <View style={styles.zoomControls}>
-                <Pressable style={styles.zoomButton} disabled={busy} onPress={() => setZoom((z) => Math.max(0, Math.round((z - ZOOM_STEP) * 100) / 100))}>
+                <Pressable
+                  style={styles.zoomButton}
+                  disabled={busy}
+                  onPress={() =>
+                    setZoom((z) =>
+                      Math.max(0, Math.round((z - ZOOM_STEP) * 100) / 100),
+                    )
+                  }
+                >
                   <Text style={styles.zoomText}>−</Text>
                 </Pressable>
-                <Text style={styles.zoomValue}>Zoom {Math.round(zoom * 100)}%</Text>
-                <Pressable style={styles.zoomButton} disabled={busy} onPress={() => setZoom((z) => Math.min(1, Math.round((z + ZOOM_STEP) * 100) / 100))}>
+                <Text style={styles.zoomValue}>
+                  Zoom {Math.round(zoom * 100)}%
+                </Text>
+                <Pressable
+                  style={styles.zoomButton}
+                  disabled={busy}
+                  onPress={() =>
+                    setZoom((z) =>
+                      Math.min(1, Math.round((z + ZOOM_STEP) * 100) / 100),
+                    )
+                  }
+                >
                   <Text style={styles.zoomText}>+</Text>
                 </Pressable>
               </View>
@@ -247,7 +296,9 @@ export default function DriverCamera({
           {processing && (
             <View style={styles.loadingOverlay}>
               <ActivityIndicator size="large" color="#FFFFFF" />
-              <Text style={styles.loadingText}>{photo ? "Preparing photo..." : "Capturing..."}</Text>
+              <Text style={styles.loadingText}>
+                {photo ? "Preparing photo..." : "Capturing..."}
+              </Text>
             </View>
           )}
         </View>
@@ -255,16 +306,28 @@ export default function DriverCamera({
         <View style={styles.footer}>
           {photo ? (
             <View style={styles.actionRow}>
-              <Pressable onPress={retakePhoto} disabled={busy} style={styles.secondaryButton}>
+              <Pressable
+                onPress={retakePhoto}
+                disabled={busy}
+                style={styles.secondaryButton}
+              >
                 <Text style={styles.secondaryText}>Retake</Text>
               </Pressable>
-              <Pressable onPress={confirmPhoto} disabled={busy} style={styles.primaryButton}>
+              <Pressable
+                onPress={confirmPhoto}
+                disabled={busy}
+                style={styles.primaryButton}
+              >
                 <Text style={styles.primaryText}>Use Photo</Text>
               </Pressable>
             </View>
           ) : (
             <View style={styles.captureRow}>
-              <Pressable onPress={openGallery} disabled={busy} style={styles.galleryButton}>
+              <Pressable
+                onPress={openGallery}
+                disabled={busy}
+                style={styles.galleryButton}
+              >
                 <Text style={styles.galleryText}>Gallery</Text>
               </Pressable>
               <Pressable

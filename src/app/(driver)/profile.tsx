@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import {
@@ -42,16 +41,12 @@ export default function DriverProfileScreen() {
 
   // Only an explicit car assignment gets the car target.
   // Missing or unknown vehicle types default to bike.
-  const vehicleType =
-    user?.vehicleType === "car" ? "car" : "bike";
+  const vehicleType = user?.vehicleType === "car" ? "car" : "bike";
 
   const vehicleTypeLabel =
-    vehicleType === "car"
-      ? t("profile.car", "Car")
-      : t("profile.bike", "Bike");
+    vehicleType === "car" ? t("profile.car", "Car") : t("profile.bike", "Bike");
 
-  const dailyDeliveryTarget =
-    vehicleType === "car" ? 17 : 14;
+  const dailyDeliveryTarget = vehicleType === "car" ? 17 : 14;
 
   const statusLabel = user?.isActive
     ? t("profile.active", "Active")
@@ -71,10 +66,7 @@ export default function DriverProfileScreen() {
       router.replace("/(auth)/login");
     } catch (err) {
       setError(
-        getErrorMessage(
-          err,
-          t("auth.logoutFailed", "Unable to logout"),
-        ),
+        getErrorMessage(err, t("auth.logoutFailed", "Unable to logout")),
       );
     } finally {
       setIsLoggingOut(false);
@@ -105,9 +97,7 @@ export default function DriverProfileScreen() {
         {/* Compact profile header */}
         <View style={styles.header}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {getInitials(user?.name)}
-            </Text>
+            <Text style={styles.avatarText}>{getInitials(user?.name)}</Text>
           </View>
 
           <View style={styles.headerInfo}>
@@ -165,10 +155,7 @@ export default function DriverProfileScreen() {
             },
           ]}
         >
-          {t(
-            "profile.accountInformation",
-            "Account Information",
-          )}
+          {t("profile.accountInformation", "Account Information")}
         </Text>
 
         <View style={styles.card}>
@@ -230,18 +217,13 @@ export default function DriverProfileScreen() {
               value={statusLabel}
               isArabic={isArabic}
               flex
-              valueColor={
-                user?.isActive ? COLORS.success : COLORS.error
-              }
+              valueColor={user?.isActive ? COLORS.success : COLORS.error}
             />
           </View>
 
           {/* Vehicle plate */}
           <ProfileField
-            label={t(
-              "profile.vehiclePlate",
-              "Vehicle Plate Number",
-            )}
+            label={t("profile.vehiclePlate", "Vehicle Plate Number")}
             value={user?.vehiclePlateNumber || "-"}
             isArabic={isArabic}
           />
@@ -260,21 +242,14 @@ export default function DriverProfileScreen() {
           onPress={handleLogout}
           style={({ pressed }) => [
             styles.logoutButton,
-            pressed &&
-              !isLoggingOut &&
-              styles.logoutButtonPressed,
+            pressed && !isLoggingOut && styles.logoutButtonPressed,
             isLoggingOut && styles.disabledButton,
           ]}
         >
           {isLoggingOut ? (
-            <ActivityIndicator
-              size="small"
-              color={COLORS.white}
-            />
+            <ActivityIndicator size="small" color={COLORS.white} />
           ) : (
-            <Text style={styles.logoutText}>
-              {t("auth.logout", "Logout")}
-            </Text>
+            <Text style={styles.logoutText}>{t("auth.logout", "Logout")}</Text>
           )}
         </Pressable>
       </ScrollView>
@@ -300,12 +275,7 @@ function ProfileField({
   valueColor?: string;
 }) {
   return (
-    <View
-      style={[
-        styles.field,
-        flex && styles.fieldFlex,
-      ]}
-    >
+    <View style={[styles.field, flex && styles.fieldFlex]}>
       <Text
         style={[
           styles.fieldLabel,

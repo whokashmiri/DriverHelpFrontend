@@ -8,22 +8,15 @@ import React, {
 } from "react";
 
 import { getMe, login as loginApi, logout as logoutApi } from "../api/authApi";
-
 import type { AuthUser, LoginPayload } from "../types/auth";
-
 import { connectSocket, disconnectSocket } from "../socket/socket";
 
 type AuthContextValue = {
   user: AuthUser | null;
-
   isAuthenticated: boolean;
-
   isLoading: boolean;
-
   login: (payload: LoginPayload) => Promise<AuthUser>;
-
   logout: () => Promise<void>;
-
   refreshUser: () => Promise<AuthUser | null>;
 };
 
@@ -35,7 +28,6 @@ type AuthProviderProps = {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthUser | null>(null);
-
   const [isLoading, setIsLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {

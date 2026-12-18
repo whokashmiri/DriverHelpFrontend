@@ -21,7 +21,10 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, X } from "lucide-react-native";
 import { AppScreen } from "../../components/AppScreen";
-import { getSupervisorActiveOrders, getSupervisorOrders,} from "../../api/orderApi";
+import {
+  getSupervisorActiveOrders,
+  getSupervisorOrders,
+} from "../../api/orderApi";
 import { getMyDrivers } from "../../api/driverApi";
 import { getErrorMessage } from "../../utils";
 import { useSupervisorLiveRefresh } from "../../hooks/useSupervisorLiveRefresh";
@@ -1038,7 +1041,9 @@ function Pagination({
         </Text>
       </Pressable>
 
-      <Text style={styles.pageNumber}>{page} / {totalPages}</Text>
+      <Text style={styles.pageNumber}>
+        {page} / {totalPages}
+      </Text>
 
       <Pressable
         disabled={page >= totalPages}

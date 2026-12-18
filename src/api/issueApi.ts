@@ -36,6 +36,14 @@ export async function createIssue(params: CreateIssuePayload) {
     } as any);
   });
 
+  if (params.voiceNote) {
+    formData.append("voiceNote", {
+      uri: params.voiceNote.uri,
+      name: "voice-note.m4a",
+      type: "audio/mp4",
+    } as any);
+  }
+
   const response = await api.post<IssueResponse>("/issues", formData, {
     headers: {
       "Content-Type": "multipart/form-data",
@@ -44,7 +52,6 @@ export async function createIssue(params: CreateIssuePayload) {
   });
   return response.data;
 }
-
 
 export async function getMyIssues(limit = 20) {
   const response = await api.get<MyIssuesResponse>("/issues/my", {
@@ -60,4 +67,3 @@ export async function getSupervisorIssues(query: SupervisorIssuesQuery = {}) {
   );
   return response.data;
 }
-

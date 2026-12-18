@@ -13,6 +13,13 @@ export interface IssueAttachment {
   resourceType: "image" | "video";
 }
 
+export interface IssueVoiceNote {
+  url: string;
+  publicId: string;
+  /** Seconds */
+  duration: number | null;
+}
+
 export interface IssueReporter {
   _id: string;
   name?: string;
@@ -30,6 +37,8 @@ export interface Issue {
   category: IssueCategory;
   description: string;
   attachments: IssueAttachment[];
+  /** Missing on issues created before voice notes existed. */
+  voiceNote?: IssueVoiceNote | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -42,10 +51,18 @@ export interface IssueAttachmentInput {
   fileName?: string | null;
 }
 
+/** A voice note recorded on the device, not yet uploaded. */
+export interface IssueVoiceNoteInput {
+  uri: string;
+  /** Seconds */
+  duration: number;
+}
+
 export interface CreateIssuePayload {
   category: IssueCategory;
   description: string;
   attachments: IssueAttachmentInput[];
+  voiceNote?: IssueVoiceNoteInput | null;
 }
 
 export interface IssueResponse {

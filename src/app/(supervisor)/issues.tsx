@@ -12,7 +12,6 @@ import {
 
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-
 import { getSupervisorIssues } from "../../api/issueApi";
 import { AppScreen } from "../../components/AppScreen";
 import {
@@ -37,10 +36,8 @@ export default function SupervisorIssuesScreen() {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const getCategoryLabel = useIssueCategoryLabel();
-
   const isArabic = language === "ar";
   const textAlign = isArabic ? "right" : "left";
-
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [issues, setIssues] = useState<Issue[]>([]);
   const [page, setPage] = useState(1);
@@ -124,7 +121,10 @@ export default function SupervisorIssuesScreen() {
             </Text>
 
             <Text style={[styles.subtitle, { textAlign }]}>
-              {t("issues.supervisorSubtitle", "Issues reported by your drivers")}
+              {t(
+                "issues.supervisorSubtitle",
+                "Issues reported by your drivers",
+              )}
               {!isLoading ? ` · ${total}` : ""}
             </Text>
 
@@ -155,7 +155,9 @@ export default function SupervisorIssuesScreen() {
                       },
                     ]}
                   >
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                    <Text
+                      style={[styles.chipText, active && styles.chipTextActive]}
+                    >
                       {item === "all"
                         ? t("issues.all", "All")
                         : getCategoryLabel(item)}

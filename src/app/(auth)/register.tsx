@@ -14,7 +14,6 @@ import {
 
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-
 import { register } from "../../api";
 import { AppScreen } from "../../components/AppScreen";
 import { useLanguage } from "../../context/LanguageContext";

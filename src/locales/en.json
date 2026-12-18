@@ -398,7 +398,7 @@
     "other": "Other",
     "all": "All",
     "descriptionPlaceholder": "Describe what happened...",
-    "descriptionRequired": "Please describe the issue.",
+    "descriptionRequired": "Please describe the issue or record a voice note.",
     "attachments": "Photos / Videos",
     "camera": "Camera",
     "gallery": "Gallery",
@@ -417,6 +417,15 @@
     "supervisorSubtitle": "Issues reported by your drivers",
     "supervisorEmpty": "No issues reported.",
     "allDrivers": "All drivers",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "voiceNote": "Voice note",
+    "recordVoice": "Record voice note",
+    "stopRecording": "Stop",
+    "deleteVoice": "Delete voice note",
+    "play": "Play",
+    "pause": "Pause",
+    "microphonePermission": "Microphone permission is required.",
+    "recordFailed": "Unable to record voice note",
+    "playFailed": "Unable to play voice note"
   }
 }

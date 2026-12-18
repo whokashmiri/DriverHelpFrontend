@@ -16,9 +16,7 @@ import { api, API_BASE_URL, getToken } from "./client";
 
 function getFileFromUri(uri: string, name: string) {
   const cleanUri = uri.split("?")[0];
-
   const uriParts = cleanUri.split(".");
-
   const fileExtension = uriParts[uriParts.length - 1]?.toLowerCase() || "jpg";
 
   let mimeType = "image/jpeg";
@@ -203,70 +201,58 @@ export async function getSupervisorActiveOrders() {
   return response.data;
 }
 
-
 export async function getSupervisorOrderCalendar(
   driverId: string,
   month: string,
 ) {
-  const response =
-    await api.get<SupervisorOrderCalendarResponse>(
-      "/orders/supervisor/calendar",
-      {
-        params: {
-          driverId,
-          month,
-        },
+  const response = await api.get<SupervisorOrderCalendarResponse>(
+    "/orders/supervisor/calendar",
+    {
+      params: {
+        driverId,
+        month,
       },
-    );
+    },
+  );
 
   return response.data;
 }
 
-export async function getSupervisorOrders(
-  params: SupervisorOrdersQuery = {},
-) {
-  const response =
-    await api.get<SupervisorOrdersResponse>(
-      "/orders/supervisor/history",
-      {
-        params: {
-          page:
-            params.page ?? 1,
+export async function getSupervisorOrders(params: SupervisorOrdersQuery = {}) {
+  const response = await api.get<SupervisorOrdersResponse>(
+    "/orders/supervisor/history",
+    {
+      params: {
+        page: params.page ?? 1,
 
-          limit:
-            params.limit ?? 10,
+        limit: params.limit ?? 10,
 
-          ...(params.driverId
-            ? {
-                driverId:
-                  params.driverId,
-              }
-            : {}),
+        ...(params.driverId
+          ? {
+              driverId: params.driverId,
+            }
+          : {}),
 
-          ...(params.status &&
-          params.status !== "all"
-            ? {
-                status:
-                  params.status,
-              }
-            : {}),
+        ...(params.status && params.status !== "all"
+          ? {
+              status: params.status,
+            }
+          : {}),
 
-          ...(params.from
-            ? {
-                from:
-                  params.from,
-              }
-            : {}),
+        ...(params.from
+          ? {
+              from: params.from,
+            }
+          : {}),
 
-          ...(params.to
-            ? {
-                to:
-                  params.to,
-              }
-            : {}),
-        },
+        ...(params.to
+          ? {
+              to: params.to,
+            }
+          : {}),
       },
-    );
+    },
+  );
 
   return response.data;
 }

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 
 import {
-    ActivityIndicator,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 
 import { router } from "expo-router";
@@ -44,9 +44,7 @@ export default function OrderHistoryScreen() {
   }, [loadOrders]);
 
   return (
-    <AppScreen
-
-    >
+    <AppScreen>
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
         <Pressable onPress={() => router.back()}>
           <Text style={styles.back}>{t("common.back", "Back")}</Text>

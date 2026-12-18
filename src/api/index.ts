@@ -6,5 +6,4 @@ export * from "./locationApi";
 export * from "./orderApi";
 export * from "./shiftApi";
 export * from "./statsApi";
-
 export * from "./issueApi";

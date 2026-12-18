@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 
@@ -23,13 +22,9 @@ export type ShiftLoadStatus = "loading" | "ready" | "error";
 
 export function useShift(locale: "ar" | "en" = "ar") {
   const [activeShift, setActiveShift] = useState<DriverShift | null>(null);
-
-  const [loadStatus, setLoadStatus] =
-    useState<ShiftLoadStatus>("loading");
-
+  const [loadStatus, setLoadStatus] = useState<ShiftLoadStatus>("loading");
   const [isStarting, setIsStarting] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
@@ -62,26 +57,16 @@ export function useShift(locale: "ar" | "en" = "ar") {
       const response = await getActiveShift();
       const shift = response.shift ?? null;
 
-      if (
-        mountedRef.current &&
-        version === requestVersionRef.current
-      ) {
+      if (mountedRef.current && version === requestVersionRef.current) {
         setActiveShift(shift);
-        setElapsedSeconds(
-          shift ? getElapsedSeconds(shift.startedAt) : 0,
-        );
+        setElapsedSeconds(shift ? getElapsedSeconds(shift.startedAt) : 0);
         setLoadStatus("ready");
       }
 
       return shift;
     } catch (err) {
-      if (
-        mountedRef.current &&
-        version === requestVersionRef.current
-      ) {
-        setError(
-          getErrorMessage(err, "Unable to load active shift"),
-        );
+      if (mountedRef.current && version === requestVersionRef.current) {
+        setError(getErrorMessage(err, "Unable to load active shift"));
 
         /*
          * Unknown is not the same as inactive.
@@ -123,8 +108,7 @@ export function useShift(locale: "ar" | "en" = "ar") {
         ++requestVersionRef.current;
 
         setActiveShift((current) =>
-          current &&
-          (current._id ?? current.id) === update.shiftId
+          current && (current._id ?? current.id) === update.shiftId
             ? null
             : current,
         );
@@ -142,11 +126,7 @@ export function useShift(locale: "ar" | "en" = "ar") {
     });
 
     const appStateListener = AppState.addEventListener("change", (state) => {
-      if (
-        state === "active" &&
-        mountedRef.current &&
-        !operationRef.current
-      ) {
+      if (state === "active" && mountedRef.current && !operationRef.current) {
         void loadActiveShift(true).catch(() => undefined);
       }
     });
@@ -205,18 +185,14 @@ export function useShift(locale: "ar" | "en" = "ar") {
 
       if (mountedRef.current && version === requestVersionRef.current) {
         setActiveShift(response.shift);
-        setElapsedSeconds(
-          getElapsedSeconds(response.shift.startedAt),
-        );
+        setElapsedSeconds(getElapsedSeconds(response.shift.startedAt));
         setLoadStatus("ready");
       }
 
       return response.shift;
     } catch (err) {
       if (mountedRef.current) {
-        setError(
-          getErrorMessage(err, "Unable to start shift"),
-        );
+        setError(getErrorMessage(err, "Unable to start shift"));
       }
 
       throw err;
@@ -260,9 +236,7 @@ export function useShift(locale: "ar" | "en" = "ar") {
       return response.shift;
     } catch (err) {
       if (mountedRef.current) {
-        setError(
-          getErrorMessage(err, "Unable to end shift"),
-        );
+        setError(getErrorMessage(err, "Unable to end shift"));
       }
 
       throw err;

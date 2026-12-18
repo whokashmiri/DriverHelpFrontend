@@ -60,34 +60,81 @@ import { useSupervisorLiveRefresh } from "../../hooks/useSupervisorLiveRefresh";
 
 // Saudi plate conversion: the supported Latin symbols correspond to Saudi plate letters.
 // Preserve the six-character value in canonical Latin form in MongoDB.
-const PLATE_LATIN = ["A", "B", "J", "D", "R", "S", "X", "T", "E", "G", "K", "L", "Z", "N", "H", "U", "V"];
-const PLATE_ARABIC = ["أ", "ب", "ح", "د", "ر", "س", "ص", "ط", "ع", "ق", "ك", "ل", "م", "ن", "هـ", "و", "ي"];
-const LATIN_TO_ARABIC = Object.fromEntries(PLATE_LATIN.map((v, i) => [v, PLATE_ARABIC[i]]));
-const ARABIC_TO_LATIN = Object.fromEntries(PLATE_ARABIC.map((v, i) => [v, PLATE_LATIN[i]]));
+const PLATE_LATIN = [
+  "A",
+  "B",
+  "J",
+  "D",
+  "R",
+  "S",
+  "X",
+  "T",
+  "E",
+  "G",
+  "K",
+  "L",
+  "Z",
+  "N",
+  "H",
+  "U",
+  "V",
+];
+const PLATE_ARABIC = [
+  "أ",
+  "ب",
+  "ح",
+  "د",
+  "ر",
+  "س",
+  "ص",
+  "ط",
+  "ع",
+  "ق",
+  "ك",
+  "ل",
+  "م",
+  "ن",
+  "هـ",
+  "و",
+  "ي",
+];
+const LATIN_TO_ARABIC = Object.fromEntries(
+  PLATE_LATIN.map((v, i) => [v, PLATE_ARABIC[i]]),
+);
+const ARABIC_TO_LATIN = Object.fromEntries(
+  PLATE_ARABIC.map((v, i) => [v, PLATE_LATIN[i]]),
+);
 ARABIC_TO_LATIN["ا"] = "A";
 ARABIC_TO_LATIN["إ"] = "A";
 ARABIC_TO_LATIN["آ"] = "A";
 ARABIC_TO_LATIN["ه"] = "H";
 
 function canonicalPlate(value: string): string {
-  const text = value.toUpperCase().replace(/[\s\-]/g, "").replace(/هـ/g, "H");
-  return [...text].map(char => {
-    if (/[0-9]/.test(char)) return char;
-    const arabicDigit = "٠١٢٣٤٥٦٧٨٩".indexOf(char);
-    if (arabicDigit >= 0) return String(arabicDigit);
-    const persianDigit = "۰۱۲۳۴۵۶۷۸۹".indexOf(char);
-    if (persianDigit >= 0) return String(persianDigit);
-    return ARABIC_TO_LATIN[char] ?? char;
-  }).join("");
+  const text = value
+    .toUpperCase()
+    .replace(/[\s\-]/g, "")
+    .replace(/هـ/g, "H");
+  return [...text]
+    .map((char) => {
+      if (/[0-9]/.test(char)) return char;
+      const arabicDigit = "٠١٢٣٤٥٦٧٨٩".indexOf(char);
+      if (arabicDigit >= 0) return String(arabicDigit);
+      const persianDigit = "۰۱۲۳۴۵۶۷۸۹".indexOf(char);
+      if (persianDigit >= 0) return String(persianDigit);
+      return ARABIC_TO_LATIN[char] ?? char;
+    })
+    .join("");
 }
 function isValidPlate(value: string): boolean {
   return /^[A-Z0-9]{6}$/.test(value);
 }
 function arabicPlate(value: string): string {
-  return [...canonicalPlate(value)].map(ch => {
-    if (/[0-9]/.test(ch)) return "٠١٢٣٤٥٦٧٨٩"[Number(ch)];
-    return LATIN_TO_ARABIC[ch] ?? ch;
-  }).join(" ");
+  return [...canonicalPlate(value)]
+    .map((ch) => {
+      if (/[0-9]/.test(ch)) return "٠١٢٣٤٥٦٧٨٩"[Number(ch)];
+      return LATIN_TO_ARABIC[ch] ?? ch;
+    })
+    .join(" ");
 }
 function englishPlate(value: string): string {
   return [...canonicalPlate(value)].join(" ");
@@ -222,7 +269,9 @@ export default function DriverDetailsScreen() {
   const [editPhone, setEditPhone] = useState("");
   const [editPlate, setEditPlate] = useState("");
   const [editAccommodationAddress, setEditAccommodationAddress] = useState("");
-  const [editAccommodationCoords, setEditAccommodationCoords] = useState<[number, number] | null>(null);
+  const [editAccommodationCoords, setEditAccommodationCoords] = useState<
+    [number, number] | null
+  >(null);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
   const [editPassword, setEditPassword] = useState("");
   const [isUpdatingDriver, setIsUpdatingDriver] = useState(false);
@@ -261,52 +310,55 @@ export default function DriverDetailsScreen() {
     user?.canDeliverOrders === true &&
     driverId === user.id;
 
-  const loadDriver = useCallback(async (silent = false) => {
-    if (!driverId || !user) {
-      return;
-    }
-
-    try {
-      if (!silent) setIsLoading(true);
-      setError(null);
-
-      const isSelf =
-        user.role === "supervisor" &&
-        user.canDeliverOrders === true &&
-        driverId === user.id;
-
-      if (isSelf) {
-        const selfDriver: DriverDetailsUser = {
-          _id: user.id,
-          id: user.id,
-          iqamaId: user.iqamaId,
-          name: user.name,
-          shortName: user.name,
-          phone: user.phone ?? null,
-          role: "supervisor",
-          isActive: user.isActive,
-          supervisor: null,
-          workStatus: "not_started",
-          isSupervisorSelf: true,
-        };
-
-        setDriver(selfDriver);
+  const loadDriver = useCallback(
+    async (silent = false) => {
+      if (!driverId || !user) {
         return;
       }
 
-      const response = await getDriverById(driverId);
-      setDriver(response.driver);
-    } catch (err) {
-      setError(
-        getErrorMessage(
-          err,
-          t("drivers.detailsLoadFailed", "Unable to load driver"),
-        ),
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, [driverId, user, t]);
+      try {
+        if (!silent) setIsLoading(true);
+        setError(null);
+
+        const isSelf =
+          user.role === "supervisor" &&
+          user.canDeliverOrders === true &&
+          driverId === user.id;
+
+        if (isSelf) {
+          const selfDriver: DriverDetailsUser = {
+            _id: user.id,
+            id: user.id,
+            iqamaId: user.iqamaId,
+            name: user.name,
+            shortName: user.name,
+            phone: user.phone ?? null,
+            role: "supervisor",
+            isActive: user.isActive,
+            supervisor: null,
+            workStatus: "not_started",
+            isSupervisorSelf: true,
+          };
+
+          setDriver(selfDriver);
+          return;
+        }
+
+        const response = await getDriverById(driverId);
+        setDriver(response.driver);
+      } catch (err) {
+        setError(
+          getErrorMessage(
+            err,
+            t("drivers.detailsLoadFailed", "Unable to load driver"),
+          ),
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [driverId, user, t],
+  );
 
   const loadCalendarCounts = useCallback(async () => {
     if (!driverId) {
@@ -463,7 +515,9 @@ export default function DriverDetailsScreen() {
     setEditAccommodationAddress(driver.accommodation?.address ?? "");
     const coords = driver.accommodation?.location?.coordinates;
     setEditAccommodationCoords(
-      Array.isArray(coords) && coords.length === 2 && coords.every(Number.isFinite)
+      Array.isArray(coords) &&
+        coords.length === 2 &&
+        coords.every(Number.isFinite)
         ? [coords[0], coords[1]]
         : null,
     );
@@ -488,8 +542,13 @@ export default function DriverDetailsScreen() {
       setIsGettingLocation(true);
       const permission = await Location.requestForegroundPermissionsAsync();
       if (permission.status !== "granted") {
-        Alert.alert(t("common.permissionRequired", "Permission Required"),
-          t("drivers.locationPermission", "Allow location access to use this phone's current position."));
+        Alert.alert(
+          t("common.permissionRequired", "Permission Required"),
+          t(
+            "drivers.locationPermission",
+            "Allow location access to use this phone's current position.",
+          ),
+        );
         return;
       }
       const position = await Location.getCurrentPositionAsync({
@@ -520,21 +579,35 @@ export default function DriverDetailsScreen() {
             place.postalCode,
             place.country,
           ]
-            .filter((part): part is string => typeof part === "string" && !!part.trim())
+            .filter(
+              (part): part is string =>
+                typeof part === "string" && !!part.trim(),
+            )
             .filter((part, index, parts) => parts.indexOf(part) === index)
             .join(", ");
           if (address) setEditAccommodationAddress(address);
         }
       } catch (geocodeError) {
-        console.warn("[DriverDetails] Reverse geocoding unavailable", geocodeError);
+        console.warn(
+          "[DriverDetails] Reverse geocoding unavailable",
+          geocodeError,
+        );
         Alert.alert(
           t("drivers.addressUnavailableTitle", "Address unavailable"),
-          t("drivers.addressUnavailable", "GPS saved in the form. Please enter the accommodation address manually."),
+          t(
+            "drivers.addressUnavailable",
+            "GPS saved in the form. Please enter the accommodation address manually.",
+          ),
         );
       }
     } catch (err) {
-      Alert.alert(t("common.error", "Error"),
-        getErrorMessage(err, t("drivers.locationFailed", "Unable to get current location")));
+      Alert.alert(
+        t("common.error", "Error"),
+        getErrorMessage(
+          err,
+          t("drivers.locationFailed", "Unable to get current location"),
+        ),
+      );
     } finally {
       setIsGettingLocation(false);
     }
@@ -552,7 +625,12 @@ export default function DriverDetailsScreen() {
     const password = editPassword; // Do not change the real password by trimming.
     const plate = canonicalPlate(editPlate);
     if (plate && !isValidPlate(plate)) {
-      setError(t("drivers.plateLength", "Vehicle plate must contain exactly 6 English letters or digits (A-Z, 0-9)."));
+      setError(
+        t(
+          "drivers.plateLength",
+          "Vehicle plate must contain exactly 6 English letters or digits (A-Z, 0-9).",
+        ),
+      );
       return;
     }
 
@@ -587,7 +665,10 @@ export default function DriverDetailsScreen() {
       setIsUpdatingDriver(true);
       setError(null);
 
-      const payload: UpdateDriverPayload & { vehiclePlateNumber?: string | null; accommodation?: AccommodationData } = {
+      const payload: UpdateDriverPayload & {
+        vehiclePlateNumber?: string | null;
+        accommodation?: AccommodationData;
+      } = {
         name,
         shortName: shortName || null,
         iqamaId,
@@ -871,11 +952,19 @@ export default function DriverDetailsScreen() {
               <View style={styles.twoColumnRow}>
                 <InfoRow
                   label={t("drivers.plateEnglish", "Plate (English)")}
-                  value={driver.vehiclePlateNumber ? englishPlate(driver.vehiclePlateNumber) : "-"}
+                  value={
+                    driver.vehiclePlateNumber
+                      ? englishPlate(driver.vehiclePlateNumber)
+                      : "-"
+                  }
                 />
                 <InfoRow
                   label={t("drivers.plateArabic", "Plate (Arabic)")}
-                  value={driver.vehiclePlateNumber ? arabicPlate(driver.vehiclePlateNumber) : "-"}
+                  value={
+                    driver.vehiclePlateNumber
+                      ? arabicPlate(driver.vehiclePlateNumber)
+                      : "-"
+                  }
                 />
               </View>
               <View style={styles.accommodationInfo}>
@@ -887,9 +976,12 @@ export default function DriverDetailsScreen() {
                   <Text style={styles.infoValue}>
                     {driver.accommodation?.address || "-"}
                   </Text>
-                  {driver.accommodation?.location?.coordinates?.length === 2 && (
+                  {driver.accommodation?.location?.coordinates?.length ===
+                    2 && (
                     <Text style={styles.coordinateLabel}>
-                      {driver.accommodation.location.coordinates.map(n => n.toFixed(6)).join(", ")}
+                      {driver.accommodation.location.coordinates
+                        .map((n) => n.toFixed(6))
+                        .join(", ")}
                     </Text>
                   )}
                 </View>
@@ -905,7 +997,6 @@ export default function DriverDetailsScreen() {
 
               {!isSupervisorSelf && (
                 <View style={styles.driverActionsRow}>
-
                   <Pressable
                     disabled={isUpdatingStatus}
                     onPress={handleStatusPress}
@@ -929,7 +1020,6 @@ export default function DriverDetailsScreen() {
                     )}
                   </Pressable>
 
-
                   <Pressable
                     onPress={openEditDriver}
                     style={({ pressed }) => [
@@ -942,8 +1032,6 @@ export default function DriverDetailsScreen() {
                       {t("common.edit", "Edit")}
                     </Text>
                   </Pressable>
-
-                  
                 </View>
               )}
             </View>
@@ -1202,38 +1290,39 @@ export default function DriverDetailsScreen() {
             )}
           </>
         ) : null}
-
       </ScrollView>
 
-        <EditDriverModal
-          visible={editVisible}
-          name={editName}
-          shortName={editShortName}
-          iqamaId={editIqamaId}
-          phone={editPhone}
-          plate={editPlate}
-          accommodationAddress={editAccommodationAddress}
-          accommodationCoords={editAccommodationCoords}
-          gettingLocation={isGettingLocation}
-          password={editPassword}
-          vehicleType={editVehicleType}
-          existingProfilePictureUrl={driver?.profilePicture?.url ?? null}
-          selectedProfilePictureUri={editProfilePictureUri}
-          loading={isUpdatingDriver}
-          onNameChange={setEditName}
-          onShortNameChange={setEditShortName}
-          onIqamaChange={setEditIqamaId}
-          onPhoneChange={setEditPhone}
-          onPlateChange={value => setEditPlate(canonicalPlate(value).slice(0, 6))}
-          onAccommodationAddressChange={setEditAccommodationAddress}
-          onUseCurrentLocation={() => void useCurrentAccommodationLocation()}
-          onClearLocation={() => setEditAccommodationCoords(null)}
-          onPasswordChange={setEditPassword}
-          onVehicleTypeChange={setEditVehicleType}
-          onPickProfilePicture={() => void pickProfilePicture()}
-          onClose={closeEditDriver}
-          onSave={() => void handleUpdateDriver()}
-        />
+      <EditDriverModal
+        visible={editVisible}
+        name={editName}
+        shortName={editShortName}
+        iqamaId={editIqamaId}
+        phone={editPhone}
+        plate={editPlate}
+        accommodationAddress={editAccommodationAddress}
+        accommodationCoords={editAccommodationCoords}
+        gettingLocation={isGettingLocation}
+        password={editPassword}
+        vehicleType={editVehicleType}
+        existingProfilePictureUrl={driver?.profilePicture?.url ?? null}
+        selectedProfilePictureUri={editProfilePictureUri}
+        loading={isUpdatingDriver}
+        onNameChange={setEditName}
+        onShortNameChange={setEditShortName}
+        onIqamaChange={setEditIqamaId}
+        onPhoneChange={setEditPhone}
+        onPlateChange={(value) =>
+          setEditPlate(canonicalPlate(value).slice(0, 6))
+        }
+        onAccommodationAddressChange={setEditAccommodationAddress}
+        onUseCurrentLocation={() => void useCurrentAccommodationLocation()}
+        onClearLocation={() => setEditAccommodationCoords(null)}
+        onPasswordChange={setEditPassword}
+        onVehicleTypeChange={setEditVehicleType}
+        onPickProfilePicture={() => void pickProfilePicture()}
+        onClose={closeEditDriver}
+        onSave={() => void handleUpdateDriver()}
+      />
       <ImagePreviewModal
         uri={previewImage}
         onClose={() => setPreviewImage(null)}
@@ -1639,7 +1728,9 @@ function EditDriverModal({
   }, []);
   const scrollToPassword = () => {
     passwordFocused.current = true;
-    requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+    requestAnimationFrame(() =>
+      scrollRef.current?.scrollToEnd({ animated: true }),
+    );
   };
 
   return (
@@ -1785,14 +1876,21 @@ function EditDriverModal({
               label={t("drivers.vehiclePlate", "Vehicle Plate Number")}
               value={plate}
               onChangeText={onPlateChange}
-              placeholder={t("drivers.platePlaceholder", "6 characters (Arabic or English)")}
+              placeholder={t(
+                "drivers.platePlaceholder",
+                "6 characters (Arabic or English)",
+              )}
               maxLength={6}
               autoCapitalize="characters"
             />
             {!!plate && (
               <View style={styles.platePreview}>
-                <Text style={styles.platePreviewText}>EN: {englishPlate(plate)}</Text>
-                <Text style={styles.platePreviewText}>AR: {arabicPlate(plate)}</Text>
+                <Text style={styles.platePreviewText}>
+                  EN: {englishPlate(plate)}
+                </Text>
+                <Text style={styles.platePreviewText}>
+                  AR: {arabicPlate(plate)}
+                </Text>
               </View>
             )}
 
@@ -1800,21 +1898,39 @@ function EditDriverModal({
               label={t("drivers.accommodationAddress", "Accommodation Address")}
               value={accommodationAddress}
               onChangeText={onAccommodationAddressChange}
-              placeholder={t("drivers.accommodationPlaceholder", "Neighborhood / building / address")}
+              placeholder={t(
+                "drivers.accommodationPlaceholder",
+                "Neighborhood / building / address",
+              )}
             />
             <View style={styles.editField}>
-              <Text style={styles.editFieldLabel}>{t("drivers.accommodationGPS", "Accommodation GPS")}</Text>
+              <Text style={styles.editFieldLabel}>
+                {t("drivers.accommodationGPS", "Accommodation GPS")}
+              </Text>
               <View style={styles.locationControlRow}>
                 <Pressable
                   disabled={loading || gettingLocation}
                   onPress={onUseCurrentLocation}
-                  style={[styles.locationButton, (loading || gettingLocation) && styles.buttonDisabled]}
+                  style={[
+                    styles.locationButton,
+                    (loading || gettingLocation) && styles.buttonDisabled,
+                  ]}
                 >
-                  {gettingLocation ? <ActivityIndicator color={COLORS.white} size="small" /> : <LocateFixed size={15} color={COLORS.white} />}
-                  <Text style={styles.locationButtonText}>{t("drivers.useCurrentLocation", "Use My Current Location")}</Text>
+                  {gettingLocation ? (
+                    <ActivityIndicator color={COLORS.white} size="small" />
+                  ) : (
+                    <LocateFixed size={15} color={COLORS.white} />
+                  )}
+                  <Text style={styles.locationButtonText}>
+                    {t("drivers.useCurrentLocation", "Use My Current Location")}
+                  </Text>
                 </Pressable>
                 {accommodationCoords && (
-                  <Pressable disabled={loading} onPress={onClearLocation} style={styles.clearLocationButton}>
+                  <Pressable
+                    disabled={loading}
+                    onPress={onClearLocation}
+                    style={styles.clearLocationButton}
+                  >
                     <X size={16} color={COLORS.error} />
                   </Pressable>
                 )}
@@ -1858,7 +1974,9 @@ function EditDriverModal({
               )}
               secureTextEntry
               onFocus={scrollToPassword}
-              onBlur={() => { passwordFocused.current = false; }}
+              onBlur={() => {
+                passwordFocused.current = false;
+              }}
             />
           </ScrollView>
 
@@ -2029,7 +2147,9 @@ function EditField({
           onFocus={onFocus}
           onBlur={onBlur}
           secureTextEntry={secureTextEntry && !passwordVisible}
-          autoCapitalize={autoCapitalize ?? (secureTextEntry ? "none" : "sentences")}
+          autoCapitalize={
+            autoCapitalize ?? (secureTextEntry ? "none" : "sentences")
+          }
           autoCorrect={false}
           style={[
             styles.editInput,

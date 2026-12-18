@@ -1,10 +1,6 @@
 import * as ImageManipulator from "expo-image-manipulator";
 
-export type OrderImageType =
-  | "pickup"
-  | "delivery"
-  | "cancellation"
-  | "issue";
+export type OrderImageType = "pickup" | "delivery" | "cancellation" | "issue";
 
 const IMAGE_CONFIG: Record<
   OrderImageType,
@@ -34,35 +30,27 @@ const IMAGE_CONFIG: Record<
   },
 };
 
-export async function compressOrderImage(
-  uri: string,
-  type: OrderImageType,
-) {
-  if (
-    !uri ||
-    uri.startsWith("http://") ||
-    uri.startsWith("https://")
-  ) {
+export async function compressOrderImage(uri: string, type: OrderImageType) {
+  if (!uri || uri.startsWith("http://") || uri.startsWith("https://")) {
     return uri;
   }
 
   const config = IMAGE_CONFIG[type];
 
-  const result =
-    await ImageManipulator.manipulateAsync(
-      uri,
-      [
-        {
-          resize: {
-            width: config.maxWidth,
-          },
-        },
-      ],
+  const result = await ImageManipulator.manipulateAsync(
+    uri,
+    [
       {
-        compress: config.quality,
-        format: ImageManipulator.SaveFormat.JPEG,
+        resize: {
+          width: config.maxWidth,
+        },
       },
-    );
+    ],
+    {
+      compress: config.quality,
+      format: ImageManipulator.SaveFormat.JPEG,
+    },
+  );
 
   return result.uri;
 }
@@ -75,30 +63,14 @@ export async function compressOrderImages(
 
   const CONCURRENCY = 2;
 
-  for (
-    let index = 0;
-    index < uris.length;
-    index += CONCURRENCY
-  ) {
-    const batch =
-      uris.slice(
-        index,
-        index + CONCURRENCY,
-      );
+  for (let index = 0; index < uris.length; index += CONCURRENCY) {
+    const batch = uris.slice(index, index + CONCURRENCY);
 
-    const compressed =
-      await Promise.all(
-        batch.map((uri) =>
-          compressOrderImage(
-            uri,
-            type,
-          ),
-        ),
-      );
-
-    results.push(
-      ...compressed,
+    const compressed = await Promise.all(
+      batch.map((uri) => compressOrderImage(uri, type)),
     );
+
+    results.push(...compressed);
   }
 
   return results;

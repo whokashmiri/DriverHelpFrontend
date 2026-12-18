@@ -1,11 +1,6 @@
-
 import "../services/backgroundLocation";
 
-import {
-  View,
-  ActivityIndicator,
-  StyleSheet,
-} from "react-native";
+import { View, ActivityIndicator, StyleSheet } from "react-native";
 
 import { Stack } from "expo-router";
 
@@ -28,10 +23,7 @@ function UpdateGate() {
       <View style={styles.overlay}>
         {nativeUpdate.status === "checking" ? (
           <View style={styles.loading}>
-            <ActivityIndicator
-              size="large"
-              color="#208AEF"
-            />
+            <ActivityIndicator size="large" color="#208AEF" />
           </View>
         ) : nativeUpdate.status === "required" ? (
           <ForceUpdateScreen

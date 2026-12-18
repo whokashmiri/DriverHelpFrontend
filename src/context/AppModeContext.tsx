@@ -1,10 +1,10 @@
 import {
-    createContext,
-    type ReactNode,
-    useCallback,
-    useContext,
-    useMemo,
-    useState,
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
 } from "react";
 
 import { useAuth } from "../hooks/useAuth";
@@ -13,13 +13,9 @@ export type AppMode = "supervisor" | "driver";
 
 interface AppModeContextValue {
   appMode: AppMode;
-
   isDriverMode: boolean;
-
   canSwitchMode: boolean;
-
   setAppMode: (mode: AppMode) => void;
-
   toggleAppMode: () => void;
 }
 

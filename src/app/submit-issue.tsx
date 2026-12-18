@@ -29,12 +29,14 @@ import {
   IssueCard,
   useIssueCategoryLabel,
 } from "../components/IssueCard";
+import { VoiceNoteRecorder } from "../components/VoiceNoteRecorder";
 import { useLanguage } from "../context/LanguageContext";
 import {
   ISSUE_CATEGORIES,
   type Issue,
   type IssueAttachmentInput,
   type IssueCategory,
+  type IssueVoiceNoteInput,
 } from "../types/issue";
 import { compressOrderImage, getErrorMessage } from "../utils";
 
@@ -72,6 +74,8 @@ export default function SubmitIssueScreen() {
   const [category, setCategory] = useState<IssueCategory | null>(null);
   const [description, setDescription] = useState("");
   const [attachments, setAttachments] = useState<IssueAttachmentInput[]>([]);
+  const [voiceNote, setVoiceNote] = useState<IssueVoiceNoteInput | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
   const [isPreparing, setIsPreparing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -232,17 +236,18 @@ export default function SubmitIssueScreen() {
     setCategory(null);
     setDescription("");
     setAttachments([]);
+    setVoiceNote(null);
     setFormError(null);
   };
 
   const handleSave = async () => {
-    if (!category || isSaving) {
+    if (!category || isSaving || isRecording) {
       return;
     }
 
-    if (!description.trim()) {
+    if (!description.trim() && !voiceNote) {
       setFormError(
-        t("issues.descriptionRequired", "Please describe the issue."),
+        t("issues.descriptionRequired", "Please describe the issue or record a voice note."),
       );
 
       return;
@@ -256,6 +261,7 @@ export default function SubmitIssueScreen() {
         category,
         description,
         attachments,
+        voiceNote,
       });
 
       setRecentIssues((current) => [data.issue, ...current]);
@@ -397,6 +403,20 @@ export default function SubmitIssueScreen() {
                 {description.length}/{MAX_DESCRIPTION}
               </Text>
 
+              <Text style={[styles.sectionLabel, { textAlign }]}>
+                {t("issues.voiceNote", "Voice note")}
+              </Text>
+
+              <VoiceNoteRecorder
+                value={voiceNote}
+                disabled={isBusy}
+                onChange={(value) => {
+                  setVoiceNote(value);
+                  setFormError(null);
+                }}
+                onRecordingChange={setIsRecording}
+              />
+
               {/* Attachments */}
               <Text style={[styles.sectionLabel, { textAlign }]}>
                 {t("issues.attachments", "Photos / Videos")} ({attachments.length}/
@@ -487,11 +507,11 @@ export default function SubmitIssueScreen() {
                 </Pressable>
 
                 <Pressable
-                  disabled={isBusy}
+                  disabled={isBusy || isRecording}
                   onPress={() => void handleSave()}
                   style={({ pressed }) => [
                     styles.saveButton,
-                    (pressed || isBusy) && styles.saveButtonPressed,
+                    (pressed || isBusy || isRecording) && styles.saveButtonPressed,
                   ]}
                 >
                   {isSaving ? (

@@ -1,16 +1,12 @@
 import type { ReactNode } from "react";
 
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-
 import { SafeAreaView } from "react-native-safe-area-context";
-
 import { AppHeader } from "./AppHeader";
 
 type AppScreenProps = {
   children: ReactNode;
-
   contentStyle?: StyleProp<ViewStyle>;
-
   showHeader?: boolean;
 };
 

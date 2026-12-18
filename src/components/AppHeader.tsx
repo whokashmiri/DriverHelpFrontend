@@ -22,10 +22,8 @@ import {
 import * as Application from "expo-application";
 
 import { router } from "expo-router";
-
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../hooks/useAuth";
-
 import { useAppMode } from "../context/AppModeContext";
 
 const COLORS = {
@@ -39,31 +37,18 @@ const COLORS = {
 export function AppHeader() {
   const { user } = useAuth();
   const { t } = useTranslation();
-
   const appVersion = Application.nativeApplicationVersion ?? "1.0.0";
-const buildVersion = Application.nativeBuildVersion ?? "0";
-
-  // console.log("[AppHeader] AUTH USER:", JSON.stringify(user, null, 2));
-
+  const buildVersion = Application.nativeBuildVersion ?? "0";
   const { language, setLanguage } = useLanguage();
-
-  // const canSwitchMode =
-  //   user?.role === "supervisor" && user?.canDeliverOrders === true;
-
   const { appMode, canSwitchMode, toggleAppMode } = useAppMode();
-
   const [menuVisible, setMenuVisible] = useState(false);
-
   const isArabic = language === "ar";
 
   const labels = useMemo(
     () => ({
       profile: isArabic ? "الملف الشخصي" : "Profile",
-
       submitIssue: isArabic ? "إرسال بلاغ" : "Submit Issue",
-
       terms: isArabic ? "الشروط والأحكام" : "Terms & Conditions",
-
       english: "EN",
       arabic: "ع",
     }),
@@ -94,14 +79,10 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
     }
 
     closeMenu();
-
     const nextMode = appMode === "supervisor" ? "driver" : "supervisor";
-
     toggleAppMode();
-
     if (nextMode === "driver") {
       router.replace("/(driver)");
-
       return;
     }
 
@@ -110,13 +91,11 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
 
   const handleSubmitIssuePress = () => {
     closeMenu();
-
     router.push("/submit-issue");
   };
 
   const handleTermsPress = () => {
     closeMenu();
-
     router.push("/terms");
   };
 
@@ -125,14 +104,15 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
       <View style={styles.container}>
         <View style={styles.brandContainer}>
           <Text style={styles.brand}>{t("common.name", "Spark Go")}</Text>
-           <Text style={styles.version}>v{appVersion} ({buildVersion})</Text>
+          <Text style={styles.version}>
+            v{appVersion} ({buildVersion})
+          </Text>
         </View>
         <View style={styles.actions}>
           {canSwitchMode && (
             <TouchableOpacity
               style={[
                 styles.headerModeToggle,
-
                 appMode === "driver"
                   ? styles.headerModeToggleDriver
                   : styles.headerModeToggleSupervisor,
@@ -163,14 +143,12 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
               onPress={() => setLanguage("en")}
               style={[
                 styles.languageButton,
-
                 language === "en" && styles.languageButtonActive,
               ]}
             >
               <Text
                 style={[
                   styles.languageText,
-
                   language === "en" && styles.languageTextActive,
                 ]}
               >
@@ -182,14 +160,12 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
               onPress={() => setLanguage("ar")}
               style={[
                 styles.languageButton,
-
                 language === "ar" && styles.languageButtonActive,
               ]}
             >
               <Text
                 style={[
                   styles.languageText,
-
                   language === "ar" && styles.languageTextActive,
                 ]}
               >
@@ -221,7 +197,6 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
           >
             <View style={styles.menuHeader}>
               <Text style={styles.menuTitle}>Spark Go</Text>
-
               <TouchableOpacity
                 onPress={closeMenu}
                 style={styles.closeButton}
@@ -244,7 +219,7 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
                         {user.name}
                       </Text>
                     )}
-                     {/* {!!user.role && (
+                    {/* {!!user.role && (
                       <Text style={styles.roleText}>{user.role}</Text>
                     )} */}
 
@@ -253,8 +228,6 @@ const buildVersion = Application.nativeBuildVersion ?? "0";
                         {user.iqamaId}
                       </Text>
                     )}
-
-                   
                   </View>
                 </View>
 
@@ -329,11 +302,11 @@ const styles = StyleSheet.create({
     letterSpacing: 1.3,
   },
   version: {
-  fontSize: 10,
-  fontWeight: "600",
-  color: COLORS.secondary,
-  alignSelf: "center",
-},
+    fontSize: 10,
+    fontWeight: "600",
+    color: COLORS.secondary,
+    alignSelf: "center",
+  },
 
   actions: {
     flexDirection: "row",

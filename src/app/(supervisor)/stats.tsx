@@ -504,13 +504,7 @@ function FilteredStatsCard({
   );
 }
 
-function FilteredMetric({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function FilteredMetric({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.filteredMetric}>
       <Text style={styles.filteredMetricValue}>{value}</Text>
@@ -687,13 +681,7 @@ function PeriodCard({
   );
 }
 
-function SummaryCard({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function SummaryCard({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.summaryCard}>
       <Text style={styles.summaryValue}>{value}</Text>
@@ -703,13 +691,7 @@ function SummaryCard({
   );
 }
 
-function MetricCard({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function MetricCard({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.metricCard}>
       <Text style={styles.metricValue}>{value}</Text>

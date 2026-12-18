@@ -13,7 +13,15 @@ import {
   View,
 } from "react-native";
 
-import { Bike, Camera, Car, PersonStanding, X, LocateFixed, MapPin } from "lucide-react-native";
+import {
+  Bike,
+  Camera,
+  Car,
+  PersonStanding,
+  X,
+  LocateFixed,
+  MapPin,
+} from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import { router, useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -43,37 +51,70 @@ const COLORS = {
 
 // Store six characters in English. Display supported Saudi plate letters in Arabic.
 const LATIN_PLATE = "ABJDRSXTEGKLZNHUV";
-const ARABIC_PLATE = ["أ", "ب", "ح", "د", "ر", "س", "ص", "ط", "ع", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي"];
+const ARABIC_PLATE = [
+  "أ",
+  "ب",
+  "ح",
+  "د",
+  "ر",
+  "س",
+  "ص",
+  "ط",
+  "ع",
+  "ق",
+  "ك",
+  "ل",
+  "م",
+  "ن",
+  "ه",
+  "و",
+  "ي",
+];
 const PLATE_TO_ENGLISH: Record<string, string> = {};
 for (let i = 0; i < LATIN_PLATE.length; i++) {
   PLATE_TO_ENGLISH[ARABIC_PLATE[i]] = LATIN_PLATE[i];
 }
-Object.assign(PLATE_TO_ENGLISH, { "ا": "A", "إ": "A", "آ": "A", "هـ": "H" });
+Object.assign(PLATE_TO_ENGLISH, { ا: "A", إ: "A", آ: "A", هـ: "H" });
 
 function normalizePlate(value: string): string {
-  return Array.from(value.toUpperCase().replace(/[\s-]/g, "")).map((char) => {
-    const arabicDigit = "٠١٢٣٤٥٦٧٨٩".indexOf(char);
-    if (arabicDigit !== -1) return String(arabicDigit);
-    const persianDigit = "۰۱۲۳۴۵۶۷۸۹".indexOf(char);
-    if (persianDigit !== -1) return String(persianDigit);
-    return PLATE_TO_ENGLISH[char] ?? char;
-  }).join("");
+  return Array.from(value.toUpperCase().replace(/[\s-]/g, ""))
+    .map((char) => {
+      const arabicDigit = "٠١٢٣٤٥٦٧٨٩".indexOf(char);
+      if (arabicDigit !== -1) return String(arabicDigit);
+      const persianDigit = "۰۱۲۳۴۵۶۷۸۹".indexOf(char);
+      if (persianDigit !== -1) return String(persianDigit);
+      return PLATE_TO_ENGLISH[char] ?? char;
+    })
+    .join("");
 }
 
 function plateArabic(value: string): string {
-  return Array.from(normalizePlate(value)).map((char) => {
-    if (/^[0-9]$/.test(char)) return "٠١٢٣٤٥٦٧٨٩"[Number(char)];
-    const index = LATIN_PLATE.indexOf(char);
-    return index < 0 ? char : ARABIC_PLATE[index];
-  }).join(" ");
+  return Array.from(normalizePlate(value))
+    .map((char) => {
+      if (/^[0-9]$/.test(char)) return "٠١٢٣٤٥٦٧٨٩"[Number(char)];
+      const index = LATIN_PLATE.indexOf(char);
+      return index < 0 ? char : ARABIC_PLATE[index];
+    })
+    .join(" ");
 }
 
-function locationAddress(parts: Location.LocationGeocodedAddress[]): string | null {
+function locationAddress(
+  parts: Location.LocationGeocodedAddress[],
+): string | null {
   const address = parts[0];
   if (!address) return null;
-  const values = [address.name, address.street, address.district,
-    address.subregion, address.city, address.region, address.country]
-    .filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+  const values = [
+    address.name,
+    address.street,
+    address.district,
+    address.subregion,
+    address.city,
+    address.region,
+    address.country,
+  ].filter(
+    (item): item is string =>
+      typeof item === "string" && item.trim().length > 0,
+  );
   const unique = [...new Set(values.map((item) => item.trim()))];
   return unique.length ? unique.join(", ") : null;
 }
@@ -95,7 +136,9 @@ export default function DriversScreen() {
   const [phone, setPhone] = useState("");
   const [vehiclePlateNumber, setVehiclePlateNumber] = useState("");
   const [accommodationAddress, setAccommodationAddress] = useState("");
-  const [accommodationCoords, setAccommodationCoords] = useState<[number, number] | null>(null);
+  const [accommodationCoords, setAccommodationCoords] = useState<
+    [number, number] | null
+  >(null);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
   const [password, setPassword] = useState("");
   const [vehicleType, setVehicleType] = useState<VehicleType>("car");
@@ -197,7 +240,10 @@ export default function DriversScreen() {
       if (!permission.granted) {
         Alert.alert(
           t("common.permissionRequired", "Permission Required"),
-          t("drivers.locationPermission", "Allow location access to select accommodation coordinates."),
+          t(
+            "drivers.locationPermission",
+            "Allow location access to select accommodation coordinates.",
+          ),
         );
         return;
       }
@@ -207,18 +253,37 @@ export default function DriversScreen() {
       const { latitude, longitude } = position.coords;
       setAccommodationCoords([longitude, latitude]);
       try {
-        const geocoded = await Location.reverseGeocodeAsync({ latitude, longitude });
+        const geocoded = await Location.reverseGeocodeAsync({
+          latitude,
+          longitude,
+        });
         const address = locationAddress(geocoded);
         if (address) setAccommodationAddress(address);
-        else Alert.alert(t("drivers.addressNotFound", "Address unavailable"),
-          t("drivers.enterAddress", "GPS saved. Please enter the address manually."));
+        else
+          Alert.alert(
+            t("drivers.addressNotFound", "Address unavailable"),
+            t(
+              "drivers.enterAddress",
+              "GPS saved. Please enter the address manually.",
+            ),
+          );
       } catch {
-        Alert.alert(t("drivers.addressNotFound", "Address unavailable"),
-          t("drivers.enterAddress", "GPS saved. Please enter the address manually."));
+        Alert.alert(
+          t("drivers.addressNotFound", "Address unavailable"),
+          t(
+            "drivers.enterAddress",
+            "GPS saved. Please enter the address manually.",
+          ),
+        );
       }
     } catch (err) {
-      Alert.alert(t("common.error", "Error"),
-        getErrorMessage(err, t("drivers.locationFailed", "Unable to obtain current location")));
+      Alert.alert(
+        t("common.error", "Error"),
+        getErrorMessage(
+          err,
+          t("drivers.locationFailed", "Unable to obtain current location"),
+        ),
+      );
     } finally {
       setIsGettingLocation(false);
     }
@@ -234,7 +299,12 @@ export default function DriversScreen() {
     const cleanPhone = phone.trim();
     const cleanPlate = normalizePlate(vehiclePlateNumber);
     if (cleanPlate && !/^[A-Z0-9]{6}$/.test(cleanPlate)) {
-      setError(t("drivers.invalidPlate", "Vehicle plate must contain exactly 6 English letters or digits."));
+      setError(
+        t(
+          "drivers.invalidPlate",
+          "Vehicle plate must contain exactly 6 English letters or digits.",
+        ),
+      );
       return;
     }
 
@@ -509,7 +579,9 @@ export default function DriversScreen() {
             label={t("drivers.vehiclePlate", "Vehicle Plate Number")}
             optional
             value={vehiclePlateNumber}
-            onChangeText={(value) => setVehiclePlateNumber(normalizePlate(value).slice(0, 6))}
+            onChangeText={(value) =>
+              setVehiclePlateNumber(normalizePlate(value).slice(0, 6))
+            }
             placeholder={t("drivers.platePlaceholder", "6 letters/digits")}
             textAlign={textAlign}
             editable={!isCreating}
@@ -518,8 +590,12 @@ export default function DriversScreen() {
           />
           {!!vehiclePlateNumber && (
             <View style={styles.platePreview}>
-              <Text style={styles.platePreviewText}>EN: {normalizePlate(vehiclePlateNumber).split("").join(" ")}</Text>
-              <Text style={styles.platePreviewText}>AR: {plateArabic(vehiclePlateNumber)}</Text>
+              <Text style={styles.platePreviewText}>
+                EN: {normalizePlate(vehiclePlateNumber).split("").join(" ")}
+              </Text>
+              <Text style={styles.platePreviewText}>
+                AR: {plateArabic(vehiclePlateNumber)}
+              </Text>
             </View>
           )}
 
@@ -529,7 +605,10 @@ export default function DriversScreen() {
             optional
             value={accommodationAddress}
             onChangeText={setAccommodationAddress}
-            placeholder={t("drivers.accommodationPlaceholder", "Neighborhood / street / building")}
+            placeholder={t(
+              "drivers.accommodationPlaceholder",
+              "Neighborhood / street / building",
+            )}
             textAlign={textAlign}
             editable={!isCreating}
           />
@@ -537,7 +616,11 @@ export default function DriversScreen() {
             <Pressable
               disabled={isCreating || isGettingLocation}
               onPress={() => void useCurrentAccommodationLocation()}
-              style={[styles.locationButton, (isCreating || isGettingLocation) && styles.vehicleOptionDisabled]}
+              style={[
+                styles.locationButton,
+                (isCreating || isGettingLocation) &&
+                  styles.vehicleOptionDisabled,
+              ]}
             >
               {isGettingLocation ? (
                 <ActivityIndicator size="small" color={COLORS.white} />
@@ -562,7 +645,8 @@ export default function DriversScreen() {
             <View style={styles.locationCoordinatesRow}>
               <MapPin size={12} color={COLORS.secondary} />
               <Text style={styles.locationCoordinates}>
-                {accommodationCoords[1].toFixed(6)}, {accommodationCoords[0].toFixed(6)} (lat, lng)
+                {accommodationCoords[1].toFixed(6)},{" "}
+                {accommodationCoords[0].toFixed(6)} (lat, lng)
               </Text>
             </View>
           )}

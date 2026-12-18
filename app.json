@@ -59,7 +59,14 @@
       ],
       "expo-secure-store",
       "expo-localization",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow Spark Go to use the microphone to record voice notes for issues.",
+          "enableBackgroundPlayback": false
+        }
+      ]
     ],
 
     "experiments": {

@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -23,6 +24,8 @@ import {
 import { useLanguage } from "../context/LanguageContext";
 import type { Issue, IssueCategory, IssueReporter } from "../types/issue";
 import { formatDateTime } from "../utils";
+import { ImagePreviewModal } from "./ImagePreviewModal";
+import { VoiceNotePlayer } from "./VoiceNotePlayer";
 
 export const ISSUE_COLORS = {
   black: "#0A090C",
@@ -77,6 +80,8 @@ export function IssueCard({
   const { language } = useLanguage();
   const getCategoryLabel = useIssueCategoryLabel();
 
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
+
   const isArabic = language === "ar";
   const textAlign = isArabic ? "right" : "left";
 
@@ -114,7 +119,10 @@ export function IssueCard({
           )}
 
           <View style={styles.reporterInfo}>
-            <Text style={[styles.reporterName, { textAlign }]} numberOfLines={1}>
+            <Text
+              style={[styles.reporterName, { textAlign }]}
+              numberOfLines={1}
+            >
               {reporter.name ?? "-"}
             </Text>
 
@@ -127,9 +135,18 @@ export function IssueCard({
         </View>
       )}
 
-      <Text style={[styles.description, { textAlign }]} numberOfLines={3}>
-        {issue.description}
-      </Text>
+      {!!issue.description && (
+        <Text style={[styles.description, { textAlign }]} numberOfLines={3}>
+          {issue.description}
+        </Text>
+      )}
+
+      {issue.voiceNote && (
+        <VoiceNotePlayer
+          uri={issue.voiceNote.url}
+          duration={issue.voiceNote.duration}
+        />
+      )}
 
       {issue.attachments.length > 0 && (
         <ScrollView
@@ -140,7 +157,13 @@ export function IssueCard({
           {issue.attachments.map((attachment) => (
             <Pressable
               key={attachment.publicId}
-              onPress={() => void Linking.openURL(attachment.url)}
+              onPress={() => {
+                if (attachment.resourceType === "video") {
+                  void Linking.openURL(attachment.url);
+                } else {
+                  setPreviewUri(attachment.url);
+                }
+              }}
               style={styles.attachment}
             >
               {attachment.resourceType === "video" ? (
@@ -156,6 +179,13 @@ export function IssueCard({
             </Pressable>
           ))}
         </ScrollView>
+      )}
+
+      {previewUri && (
+        <ImagePreviewModal
+          uri={previewUri}
+          onClose={() => setPreviewUri(null)}
+        />
       )}
     </View>
   );

@@ -9,9 +9,7 @@ import { api, removeToken, saveToken } from "./client";
 
 export async function login(payload: LoginPayload) {
   const response = await api.post<AuthResponse>("/auth/login", payload);
-
   const token = response.data?.token;
- 
 
   if (token) {
     await saveToken(token);
@@ -22,13 +20,11 @@ export async function login(payload: LoginPayload) {
 
 export async function register(payload: RegisterPayload) {
   const response = await api.post<AuthResponse>("/auth/register", payload);
-
   return response.data;
 }
 
 export async function getMe() {
   const response = await api.get<MeResponse>("/auth/me");
-
   return response.data;
 }
 

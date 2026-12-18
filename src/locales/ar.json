@@ -401,7 +401,7 @@
     "other": "أخرى",
     "all": "الكل",
     "descriptionPlaceholder": "صف ما حدث...",
-    "descriptionRequired": "يرجى كتابة وصف للبلاغ.",
+    "descriptionRequired": "يرجى كتابة وصف للبلاغ أو تسجيل رسالة صوتية.",
     "attachments": "صور / فيديو",
     "camera": "الكاميرا",
     "gallery": "المعرض",
@@ -420,6 +420,15 @@
     "supervisorSubtitle": "البلاغات المرسلة من المناديب",
     "supervisorEmpty": "لا توجد بلاغات.",
     "allDrivers": "جميع المناديب",
-    "refresh": "تحديث"
+    "refresh": "تحديث",
+    "voiceNote": "رسالة صوتية",
+    "recordVoice": "تسجيل رسالة صوتية",
+    "stopRecording": "إيقاف",
+    "deleteVoice": "حذف الرسالة الصوتية",
+    "play": "تشغيل",
+    "pause": "إيقاف مؤقت",
+    "microphonePermission": "يلزم السماح بالوصول إلى الميكروفون.",
+    "recordFailed": "تعذر تسجيل الرسالة الصوتية",
+    "playFailed": "تعذر تشغيل الرسالة الصوتية"
   }
 }

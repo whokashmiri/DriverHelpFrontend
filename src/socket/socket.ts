@@ -16,9 +16,7 @@ import {
   PLAY_STORE_URL,
 } from "../services/appVersion";
 
-import {
-  notifyUpdateRequired,
-} from "../services/updateRequired";
+import { notifyUpdateRequired } from "../services/updateRequired";
 
 const LOCATION_ACK_TIMEOUT_MS = 8000;
 
@@ -64,7 +62,7 @@ export interface LocationAcknowledgement {
 
   recordedAt?: string;
 
-  accepted:boolean;
+  accepted: boolean;
 
   locationId?: string;
 
@@ -104,43 +102,35 @@ function createSocket() {
     // console.log("[Socket] Connected:", socket?.id);
   });
 
-socket.on("connect_error", (error) => {
-  const data = (
-    error as Error & {
-      data?: {
-        code?: string;
-        latestVersionCode?: number;
-        minimumVersionCode?: number;
-        storeUrl?: string;
-      };
+  socket.on("connect_error", (error) => {
+    const data = (
+      error as Error & {
+        data?: {
+          code?: string;
+          latestVersionCode?: number;
+          minimumVersionCode?: number;
+          storeUrl?: string;
+        };
+      }
+    ).data;
+
+    if (data?.code === "APP_UPDATE_REQUIRED") {
+      notifyUpdateRequired({
+        latestVersionCode: data.latestVersionCode ?? 0,
+
+        minimumVersionCode: data.minimumVersionCode ?? 0,
+
+        forceUpdate: true,
+
+        storeUrl: data.storeUrl || PLAY_STORE_URL,
+      });
+
+      socket?.disconnect();
+      return;
     }
-  ).data;
 
-  if (
-    data?.code === "APP_UPDATE_REQUIRED"
-  ) {
-    notifyUpdateRequired({
-      latestVersionCode:
-        data.latestVersionCode ?? 0,
-
-      minimumVersionCode:
-        data.minimumVersionCode ?? 0,
-
-      forceUpdate: true,
-
-      storeUrl:
-        data.storeUrl || PLAY_STORE_URL,
-    });
-
-    socket?.disconnect();
-    return;
-  }
-
-  console.error(
-    "[Socket] Connection error:",
-    error.message
-  );
-});
+    console.error("[Socket] Connection error:", error.message);
+  });
 
   socket.on("disconnect", (reason) => {
     console.log("[Socket] Disconnected:", reason);
@@ -180,13 +170,13 @@ export async function connectSocket() {
 
     instance.auth = {
       token,
-        platform: APP_PLATFORM,
-  versionCode:
-    APP_PLATFORM === "android" &&
-    Number.isSafeInteger(ANDROID_VERSION_CODE) &&
-    ANDROID_VERSION_CODE > 0
-      ? ANDROID_VERSION_CODE
-      : undefined,
+      platform: APP_PLATFORM,
+      versionCode:
+        APP_PLATFORM === "android" &&
+        Number.isSafeInteger(ANDROID_VERSION_CODE) &&
+        ANDROID_VERSION_CODE > 0
+          ? ANDROID_VERSION_CODE
+          : undefined,
     };
 
     return new Promise<Socket>((resolve, reject) => {
@@ -396,9 +386,7 @@ export interface DriverShiftUpdate {
  * Own shift changed on the server
  * (e.g. auto-closed at midnight).
  */
-export function onMyShiftUpdate(
-  callback: (update: DriverShiftUpdate) => void,
-) {
+export function onMyShiftUpdate(callback: (update: DriverShiftUpdate) => void) {
   const instance = createSocket();
 
   instance.on("shift:update", callback);

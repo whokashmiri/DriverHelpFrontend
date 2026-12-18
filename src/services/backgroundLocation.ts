@@ -5,8 +5,7 @@ import * as TaskManager from "expo-task-manager";
 
 import { API_BASE_URL, getToken } from "../api/client";
 
-export const BACKGROUND_LOCATION_TASK =
-  "TOSH_BACKGROUND_LOCATION_TASK";
+export const BACKGROUND_LOCATION_TASK = "TOSH_BACKGROUND_LOCATION_TASK";
 
 /*
  * Same server as the rest of the app:
@@ -49,9 +48,7 @@ let configuredThisSession = false;
 /*
  * Validate GPS coordinates and timestamp.
  */
-function validLocation(
-  location: Location.LocationObject,
-): boolean {
+function validLocation(location: Location.LocationObject): boolean {
   const { latitude, longitude } = location.coords;
 
   return (
@@ -89,9 +86,7 @@ function optionalNumber(
 /*
  * Add valid GPS points to the temporary queue.
  */
-function enqueueLocations(
-  locations: Location.LocationObject[],
-): void {
+function enqueueLocations(locations: Location.LocationObject[]): void {
   const ordered = locations
     .filter(validLocation)
     .sort((a, b) => a.timestamp - b.timestamp)
@@ -113,21 +108,11 @@ function enqueueLocations(
       latitude: location.coords.latitude,
       longitude: location.coords.longitude,
 
-      accuracy: optionalNumber(
-        location.coords.accuracy,
-        0,
-      ),
+      accuracy: optionalNumber(location.coords.accuracy, 0),
 
-      speed: optionalNumber(
-        location.coords.speed,
-        0,
-      ),
+      speed: optionalNumber(location.coords.speed, 0),
 
-      heading: optionalNumber(
-        location.coords.heading,
-        0,
-        360,
-      ),
+      heading: optionalNumber(location.coords.heading, 0, 360),
 
       /*
        * Preserve the real GPS acquisition time.
@@ -136,15 +121,10 @@ function enqueueLocations(
     });
   }
 
-  pendingLocations.sort(
-    (a, b) => a.timestamp - b.timestamp,
-  );
+  pendingLocations.sort((a, b) => a.timestamp - b.timestamp);
 
   if (pendingLocations.length > MAX_PENDING_LOCATIONS) {
-    pendingLocations.splice(
-      0,
-      pendingLocations.length - MAX_PENDING_LOCATIONS,
-    );
+    pendingLocations.splice(0, pendingLocations.length - MAX_PENDING_LOCATIONS);
   }
 }
 
@@ -167,16 +147,11 @@ async function sendPendingLocations(): Promise<void> {
     const token = await getToken();
 
     if (!token) {
-      console.warn(
-        "[BackgroundLocation] Missing authentication token",
-      );
+      console.warn("[BackgroundLocation] Missing authentication token");
       return;
     }
 
-    while (
-      pendingLocations.length > 0 &&
-      !trackingStopped
-    ) {
+    while (pendingLocations.length > 0 && !trackingStopped) {
       const location = pendingLocations[0];
 
       /*
@@ -225,74 +200,53 @@ async function sendPendingLocations(): Promise<void> {
              * REQUIRED:
              * Original GPS acquisition timestamp.
              */
-            recordedAt: new Date(
-              location.timestamp,
-            ).toISOString(),
+            recordedAt: new Date(location.timestamp).toISOString(),
           }),
         });
 
+        if (!response.ok) {
+          const responseText = await response.text();
 
-if (!response.ok) {
-  const responseText = await response.text();
+          console.warn("[BackgroundLocation] HTTP error:", {
+            status: response.status,
+            message: responseText.slice(0, 500),
+            recordedAt: new Date(location.timestamp).toISOString(),
+          });
 
-  console.warn("[BackgroundLocation] HTTP error:", {
-    status: response.status,
-    message: responseText.slice(0, 500),
-    recordedAt: new Date(
-      location.timestamp,
-    ).toISOString(),
-  });
+          // Invalid or stale location
+          if (
+            response.status === 400 ||
+            response.status === 409 ||
+            response.status === 422
+          ) {
+            pendingLocations.shift();
+            continue;
+          }
 
-  // Invalid or stale location
-  if (
-    response.status === 400 ||
-    response.status === 409 ||
-    response.status === 422
-  ) {
-    pendingLocations.shift();
-    continue;
-  }
+          // Authentication or permission failure
+          if (response.status === 401 || response.status === 403) {
+            pendingLocations.length = 0;
+            break;
+          }
 
-  // Authentication or permission failure
-  if (
-    response.status === 401 ||
-    response.status === 403
-  ) {
-    pendingLocations.length = 0;
-    break;
-  }
+          break;
+        }
 
-  break;
-}
+        const result = await response.json().catch(() => null);
 
-        const result = await response.json().catch(
-          () => null,
-        );
-
-        if (
-          result &&
-          result.success === false
-        ) {
+        if (result && result.success === false) {
           pendingLocations.shift();
           continue;
         }
 
         pendingLocations.shift();
 
-        console.log(
-          "[BackgroundLocation] Delivered",
-          {
-            accepted: result?.accepted ?? true,
-            recordedAt: new Date(
-              location.timestamp,
-            ).toISOString(),
-          },
-        );
+        console.log("[BackgroundLocation] Delivered", {
+          accepted: result?.accepted ?? true,
+          recordedAt: new Date(location.timestamp).toISOString(),
+        });
       } catch (error) {
-        console.warn(
-          "[BackgroundLocation] Delivery deferred:",
-          error,
-        );
+        console.warn("[BackgroundLocation] Delivery deferred:", error);
 
         /*
          * Network error.
@@ -327,17 +281,11 @@ TaskManager.defineTask<BackgroundLocationTaskData>(
 
   async ({ data, error }) => {
     if (error) {
-      console.warn(
-        "[BackgroundLocation] Native task error:",
-        error.message,
-      );
+      console.warn("[BackgroundLocation] Native task error:", error.message);
       return;
     }
 
-    if (
-      trackingStopped ||
-      !data?.locations?.length
-    ) {
+    if (trackingStopped || !data?.locations?.length) {
       return;
     }
 
@@ -347,9 +295,7 @@ TaskManager.defineTask<BackgroundLocationTaskData>(
   },
 );
 
-
-export const LOCATION_REQUEST_TASK =
-  "TOSH_LOCATION_REQUEST_TASK";
+export const LOCATION_REQUEST_TASK = "TOSH_LOCATION_REQUEST_TASK";
 
 function isLocationRequestPayload(data: unknown): boolean {
   try {
@@ -359,16 +305,13 @@ function isLocationRequestPayload(data: unknown): boolean {
   }
 }
 
-async function readFreshPosition():
-  Promise<Location.LocationObject | null> {
+async function readFreshPosition(): Promise<Location.LocationObject | null> {
   try {
     return await Promise.race([
       Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.High,
       }),
-      new Promise<null>((resolve) =>
-        setTimeout(() => resolve(null), 15000),
-      ),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 15000)),
     ]);
   } catch (error) {
     console.warn("[LocationRequest] Current GPS failed:", error);
@@ -401,25 +344,17 @@ export async function handleLocationRequest(): Promise<void> {
   await sendPendingLocations();
 }
 
-TaskManager.defineTask(
-  LOCATION_REQUEST_TASK,
-  async ({ data, error }) => {
-    if (error || !isLocationRequestPayload(data)) {
-      return;
-    }
+TaskManager.defineTask(LOCATION_REQUEST_TASK, async ({ data, error }) => {
+  if (error || !isLocationRequestPayload(data)) {
+    return;
+  }
 
-    await handleLocationRequest();
-  },
-);
+  await handleLocationRequest();
+});
 
-void Notifications.registerTaskAsync(LOCATION_REQUEST_TASK).catch(
-  (error) => {
-    console.warn(
-      "[LocationRequest] Unable to register push task:",
-      error,
-    );
-  },
-);
+void Notifications.registerTaskAsync(LOCATION_REQUEST_TASK).catch((error) => {
+  console.warn("[LocationRequest] Unable to register push task:", error);
+});
 
 let permissionPromptDepth = 0;
 
@@ -427,9 +362,7 @@ export function isLocationPermissionPromptActive(): boolean {
   return permissionPromptDepth > 0;
 }
 
-async function withPermissionPrompt<T>(
-  prompt: () => Promise<T>,
-): Promise<T> {
+async function withPermissionPrompt<T>(prompt: () => Promise<T>): Promise<T> {
   permissionPromptDepth += 1;
 
   try {
@@ -439,10 +372,8 @@ async function withPermissionPrompt<T>(
   }
 }
 
-export async function hasForegroundLocationPermission():
-  Promise<boolean> {
-  const current =
-    await Location.getForegroundPermissionsAsync();
+export async function hasForegroundLocationPermission(): Promise<boolean> {
+  const current = await Location.getForegroundPermissionsAsync();
 
   return current.granted;
 }
@@ -450,8 +381,7 @@ export async function hasForegroundLocationPermission():
 /*
  * True only for "Allow all the time".
  */
-export async function hasAlwaysLocationPermission():
-  Promise<boolean> {
+export async function hasAlwaysLocationPermission(): Promise<boolean> {
   const [foreground, background] = await Promise.all([
     Location.getForegroundPermissionsAsync(),
     Location.getBackgroundPermissionsAsync(),
@@ -464,8 +394,7 @@ export async function hasAlwaysLocationPermission():
  * False when Android will no longer show its prompt
  * and the driver must change the permission in Settings.
  */
-export async function canRequestAlwaysLocationPermission():
-  Promise<boolean> {
+export async function canRequestAlwaysLocationPermission(): Promise<boolean> {
   const [foreground, background] = await Promise.all([
     Location.getForegroundPermissionsAsync(),
     Location.getBackgroundPermissionsAsync(),
@@ -481,8 +410,7 @@ export async function canRequestAlwaysLocationPermission():
  * Android requires foreground access before background
  * access, so the two must be requested in this order.
  */
-export async function requestAlwaysLocationPermission():
-  Promise<boolean> {
+export async function requestAlwaysLocationPermission(): Promise<boolean> {
   if (!(await hasForegroundLocationPermission())) {
     const foreground = await withPermissionPrompt(() =>
       Location.requestForegroundPermissionsAsync(),
@@ -493,8 +421,7 @@ export async function requestAlwaysLocationPermission():
     }
   }
 
-  const current =
-    await Location.getBackgroundPermissionsAsync();
+  const current = await Location.getBackgroundPermissionsAsync();
 
   if (current.granted) {
     return true;
@@ -510,12 +437,10 @@ export async function requestAlwaysLocationPermission():
 /*
  * START BACKGROUND TRACKING
  */
-export async function startBackgroundLocationTracking():
-  Promise<void> {
-  const alreadyStarted =
-    await Location.hasStartedLocationUpdatesAsync(
-      BACKGROUND_LOCATION_TASK,
-    );
+export async function startBackgroundLocationTracking(): Promise<void> {
+  const alreadyStarted = await Location.hasStartedLocationUpdatesAsync(
+    BACKGROUND_LOCATION_TASK,
+  );
 
   if (alreadyStarted && configuredThisSession) {
     trackingStopped = false;
@@ -523,15 +448,11 @@ export async function startBackgroundLocationTracking():
   }
 
   if (!(await hasAlwaysLocationPermission())) {
-    throw new Error(
-      "Allow all the time location permission is required",
-    );
+    throw new Error("Allow all the time location permission is required");
   }
 
   if (alreadyStarted) {
-    await Location.stopLocationUpdatesAsync(
-      BACKGROUND_LOCATION_TASK,
-    );
+    await Location.stopLocationUpdatesAsync(BACKGROUND_LOCATION_TASK);
   }
 
   /*
@@ -539,50 +460,43 @@ export async function startBackgroundLocationTracking():
    */
   pendingLocations.length = 0;
 
-  await Location.startLocationUpdatesAsync(
-    BACKGROUND_LOCATION_TASK,
-    {
-      accuracy: Location.Accuracy.High,
+  await Location.startLocationUpdatesAsync(BACKGROUND_LOCATION_TASK, {
+    accuracy: Location.Accuracy.High,
 
-      timeInterval: 5000,
-      distanceInterval: 0,
+    timeInterval: 5000,
+    distanceInterval: 0,
 
-      activityType: Location.ActivityType.AutomotiveNavigation,
+    activityType: Location.ActivityType.AutomotiveNavigation,
 
-      deferredUpdatesInterval: 0,
-      deferredUpdatesDistance: 0,
+    deferredUpdatesInterval: 0,
+    deferredUpdatesDistance: 0,
 
-      foregroundService: {
-        notificationTitle:
-          "Spark Go Driver Tracking",
+    foregroundService: {
+      notificationTitle: "Spark Go Driver Tracking",
 
-        notificationBody:
-          "Your live location is being shared while your shift is active.",
+      notificationBody:
+        "Your live location is being shared while your shift is active.",
 
-        notificationColor: "#07393C",
+      notificationColor: "#07393C",
 
-        killServiceOnDestroy: false,
-      },
-
-      pausesUpdatesAutomatically: false,
-
-      showsBackgroundLocationIndicator: true,
+      killServiceOnDestroy: false,
     },
-  );
+
+    pausesUpdatesAutomatically: false,
+
+    showsBackgroundLocationIndicator: true,
+  });
 
   trackingStopped = false;
   configuredThisSession = true;
 
-  console.log(
-    "[BackgroundLocation] Tracking started",
-  );
+  console.log("[BackgroundLocation] Tracking started");
 }
 
 /*
  * STOP BACKGROUND TRACKING
  */
-export async function stopBackgroundLocationTracking():
-  Promise<void> {
+export async function stopBackgroundLocationTracking(): Promise<void> {
   trackingStopped = true;
   configuredThisSession = false;
 
@@ -591,28 +505,20 @@ export async function stopBackgroundLocationTracking():
    */
   pendingLocations.length = 0;
 
-  const started =
-    await Location.hasStartedLocationUpdatesAsync(
-      BACKGROUND_LOCATION_TASK,
-    );
+  const started = await Location.hasStartedLocationUpdatesAsync(
+    BACKGROUND_LOCATION_TASK,
+  );
 
   if (started) {
-    await Location.stopLocationUpdatesAsync(
-      BACKGROUND_LOCATION_TASK,
-    );
+    await Location.stopLocationUpdatesAsync(BACKGROUND_LOCATION_TASK);
 
-    console.log(
-      "[BackgroundLocation] Tracking stopped",
-    );
+    console.log("[BackgroundLocation] Tracking stopped");
   }
 }
 
 /*
  * CHECK NATIVE TRACKING STATUS
  */
-export async function isBackgroundLocationTracking():
-  Promise<boolean> {
-  return Location.hasStartedLocationUpdatesAsync(
-    BACKGROUND_LOCATION_TASK,
-  );
+export async function isBackgroundLocationTracking(): Promise<boolean> {
+  return Location.hasStartedLocationUpdatesAsync(BACKGROUND_LOCATION_TASK);
 }

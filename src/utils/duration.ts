@@ -12,9 +12,7 @@ export function formatDuration(seconds: number, locale: "ar" | "en" = "ar") {
   }
 
   const totalSeconds = Math.floor(seconds);
-
   const hours = Math.floor(totalSeconds / 3600);
-
   const minutes = Math.floor((totalSeconds % 3600) / 60);
 
   if (hours <= 0) {
