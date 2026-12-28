@@ -93,6 +93,8 @@ export interface SupervisorDashboardStatsResponse {
     inactive: number;
 
     workingNow: number;
+
+    onBreakNow?: number;
   };
 
   stats: {
@@ -150,6 +152,8 @@ export interface SupervisorDashboardDriverWork {
   totalHours: number;
 
   workingNow: boolean;
+
+  onBreak?: boolean;
 }
 
 export interface SupervisorDashboardDriverItem {
@@ -262,6 +266,8 @@ export interface SupervisorDriverRangeSummary {
   isSupervisorSelf?: boolean;
 
   workingNow: boolean;
+
+  onBreak?: boolean;
 }
 
 export interface SupervisorRangeStatsResponse {
