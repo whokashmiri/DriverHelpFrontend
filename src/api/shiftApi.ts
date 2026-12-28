@@ -16,6 +16,16 @@ export async function endShift() {
   return response.data;
 }
 
+export async function startBreak() {
+  const response = await api.post<ShiftResponse>("/shifts/break/start");
+  return response.data;
+}
+
+export async function endBreak() {
+  const response = await api.post<ShiftResponse>("/shifts/break/end");
+  return response.data;
+}
+
 export async function getActiveShift() {
   const response = await api.get<ActiveShiftResponse>("/shifts/active");
   return response.data;
