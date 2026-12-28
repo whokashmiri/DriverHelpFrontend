@@ -376,6 +376,8 @@ export interface DriverShiftUpdate {
   driverId: string;
   shiftId: string;
   isWorking: boolean;
+  isOnBreak?: boolean;
+  breakStartedAt?: string | null;
   startedAt: string | null;
   endedAt: string | null;
   endReason?: "manual" | "midnight" | null;
