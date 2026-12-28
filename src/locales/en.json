@@ -7,21 +7,17 @@
     "permissionRequired": "Permission Required",
     "active": "Active",
     "inactive": "Inactive",
-
     "viewAll": "View All Drivers",
     "retry": "Retry",
-
     "cancel": "Cancel",
     "save": "Save",
     "you": "You",
     "name": "Spark Go",
     "edit": "Edit"
   },
-
   "stats": {
     "title": "Statistics",
     "supervisorSubtitle": "Monitor driver activity and work performance",
-
     "today": "Today",
     "week": "This Week",
     "month": "This Month",
@@ -30,83 +26,62 @@
     "delivered": "Delivered",
     "workingTime": "Working Time",
     "workTime": "Work",
-
     "loadFailed": "Unable to load statistics",
-
     "customRange": "Custom Report",
     "customRangeSubtitle": "Filter by dates and driver",
-
     "driver": "Driver",
     "wholeTeam": "Whole Team",
     "allDrivers": "All drivers",
-
     "from": "From",
     "to": "To",
-
     "invalidDate": "Use date format YYYY-MM-DD",
     "invalidRange": "To date cannot be before From date",
-
     "rangeLoadFailed": "Unable to load filtered statistics",
-
     "applyFilter": "Apply Filter",
-
     "quickOverview": "Quick Overview",
-
     "activeOrders": "Active",
-
     "team": "Team",
-
     "selectDriver": "Select Driver",
     "selectDriverDescription": "Choose one driver or the whole team"
   },
-
   "header": {
     "profile": "Profile",
     "terms": "Terms & Conditions",
     "english": "EN",
     "arabic": "AR"
   },
-
   "supervisor": {
     "dashboard": "Supervisor Dashboard",
     "dashboardLoadFailed": "Unable to load dashboard",
-
     "totalDrivers": "Drivers",
     "drivers": "Drivers",
-
     "workingNow": "Working",
     "notWorking": "Not Working",
-
     "noWorkingDrivers": "No drivers have started work yet",
     "allDriversStarted": "All drivers have started work",
     "noDrivers": "No drivers found",
-
     "quickActions": "Quick Actions",
-
     "allDrivers": "Drivers",
     "liveMap": "Live Map",
     "deliveredToday": "Today",
     "deliveredMonth": "Month",
     "firstShift": "Start",
     "lastShift": "Finish",
-    "totalTime": "Total"
+    "totalTime": "Total",
+    "break": "Break",
+    "noBreakDrivers": "No drivers are on break"
   },
   "terms": {
     "title": "Terms & Conditions",
     "lastUpdated": "Last updated: September 2026",
-
     "useTitle": "Use of the Application",
     "useBody": "The Spark Go application is provided for authorized drivers and supervisors to manage delivery operations, work shifts, orders, and related operational information.",
-
     "locationTitle": "Location Information",
     "locationBody": "Driver location information may be collected during active work shifts to support operational monitoring, delivery management, and route history.",
-
     "accountTitle": "Account Responsibility",
     "accountBody": "Users are responsible for maintaining the confidentiality of their login credentials and for using the application only for authorized business purposes.",
-
     "photosTitle": "Delivery Photos",
     "photosBody": "Pickup and delivery photos submitted through the application may be retained as part of the operational delivery record.",
-
     "changesTitle": "Changes",
     "changesBody": "These terms may be updated from time to time. Continued use of the application after an update constitutes acceptance of the revised terms."
   },
@@ -116,22 +91,18 @@
     "orders": "Orders",
     "shifts": "Shifts",
     "stats": "Stats",
-
     "activeOrderFailed": "Unable to load orders",
     "startShiftFirst": "Start your shift first",
     "newOrder": "New Order",
     "activeDelivery": "Active Delivery",
     "activeDeliveries": "Active Deliveries",
-
     "startShift": "Start Shift",
     "endShift": "End Shift",
-
     "recentDeliveries": "Recent Deliveries",
     "delivery": "Delivery",
     "active": "Active",
     "done": "Done",
     "noOrdersForPeriod": "No orders found for this period",
-
     "deactivateConfirmTitle": "Deactivate Driver?",
     "deactivateConfirmMessage": "Are you sure you want to deactivate this driver? The driver will no longer be able to use the app until activated again.",
     "deactivate": "Deactivate Driver",
@@ -139,41 +110,30 @@
     "plateEnglish": "Plate (English)",
     "plateArabic": "Plate (Arabic)"
   },
-
   "orders": {
     "pickup": "Pickup",
     "deliveryPhoto": "Delivery",
-
     "pickupTime": "Pickup",
     "deliveryTime": "Delivery",
-
     "cameraPermission": "Camera permission is required.",
-
     "photoFailed": "Unable to capture photo",
     "pickupUploadFailed": "Unable to save pickup photo",
     "deliveryUploadFailed": "Unable to complete delivery",
-
     "notesPlaceholder": "Add notes",
     "notesSaved": "Saved with pickup",
     "notesBeforePickup": "This note will be saved with the pickup.",
-
     "loadFailed": "Unable to load orders",
     "history": "Order History",
     "empty": "No orders found",
     "delivered": "Delivered",
     "pickedUp": "Picked up",
-
     "delivery": "Delivery",
     "duration": "Duration",
     "title": "Orders",
-
     "activeOrders": "Active Orders",
     "supervisorSubtitle": "View active orders from your drivers",
-
     "active": "Active",
-
     "loading": "Loading active orders...",
-
     "noActiveOrders": "No active orders",
     "noActiveOrdersDescription": "Your drivers currently have no active pickup orders.",
     "photoSaving": "Saving...",
@@ -202,7 +162,6 @@
     "noOrdersSelectedRange": "No orders were found for this date range",
     "driverHistoryCalendarHelp": "Tap a day to show only that day's orders. Tap another day to select a date range."
   },
-
   "shifts": {
     "loadFailed": "Unable to load shifts",
     "emptyForPeriod": "No shifts found for this period",
@@ -218,18 +177,22 @@
     "getSomeRest": "End Shift",
     "continueWorking": "Continue Working",
     "autoFinished": "Your shift was automatically finished at the end of the day",
-    "targetNotReached":"Daily Delivery Target Not Reached",
-    "targetWarning":"You haven't completed today's delivery target.",
-    "finishAnyway":"You can still end your shift."
+    "targetNotReached": "Daily Delivery Target Not Reached",
+    "targetWarning": "You haven't completed today's delivery target.",
+    "finishAnyway": "You can still end your shift.",
+    "onBreak": "On Break",
+    "takeBreak": "Break",
+    "endBreak": "End Break & Start Work",
+    "endBreakFirst": "End your break to create a new order",
+    "startBreakFailed": "Unable to start break",
+    "endBreakFailed": "Unable to end break"
   },
-
   "filters": {
     "today": "Today",
     "sevenDays": "7 Days",
     "thirtyDays": "30 Days",
     "all": "All"
   },
-
   "profile": {
     "driver": "Driver",
     "active": "Active",
@@ -242,69 +205,51 @@
     "phone": "Phone",
     "title": "Profile",
     "supervisor": "Supervisor",
-
     "password": "New Password",
     "vehicleType": "Vehicle Type"
   },
-
   "auth": {
     "logout": "Logout",
     "logoutFailed": "Unable to logout",
     "password": "Password",
     "loginTitle": "Login",
     "loginSubtitle": "Enter your Iqama ID and password",
-
     "iqamaId": "Iqama ID",
     "iqamaPlaceholder": "Enter Iqama ID",
     "passwordPlaceholder": "Enter password",
-
     "iqamaRequired": "Iqama ID is required",
     "passwordRequired": "Password is required",
-
     "login": "Login",
     "loginFailed": "Unable to login",
-
     "unsupportedRole": "This account cannot access the mobile application",
-
     "noAccount": "Don't have an account?",
     "register": "Register"
   },
   "drivers": {
     "title": "Drivers",
     "subtitle": "Create and manage your delivery drivers",
-
     "create": "Create Driver",
     "createSubtitle": "Enter the driver's account information",
-
     "namePlaceholder": "Enter driver name",
     "iqamaPlaceholder": "Enter Iqama ID",
     "phonePlaceholder": "Enter phone number",
     "passwordPlaceholder": "Minimum 6 characters",
     "shortName": "Short Name",
     "shortNamePlaceholder": "Ahmed",
-
     "createDriver": "Create Driver",
-
     "yourDrivers": "Your Drivers",
-
     "driver": "Driver",
     "viewDriver": "View Driver",
-
     "noDrivers": "No drivers yet",
     "noDriversDescription": "Create your first driver using the form above.",
-
     "loadFailed": "Unable to load drivers",
     "invalidCreate": "Name, Iqama ID and a password of at least 6 characters are required",
     "createFailed": "Unable to create driver",
-
     "detailsLoadFailed": "Unable to load driver",
     "statusFailed": "Unable to update driver status",
-
     "information": "Driver Information",
-
     "deactivate": "Deactivate Driver",
     "activate": "Activate Driver",
-
     "callFailed": "Unable to open the phone app",
     "whatsappFailed": "Unable to open WhatsApp",
     "profilePicture": "Profile Picture",
@@ -318,24 +263,18 @@
     "walking": "Walking",
     "accommodation": "Accommodation Location"
   },
-
   "location": {
     "latest": "Latest Location",
     "none": "No location available",
     "loadFailed": "Unable to load driver locations",
     "liveTracking": "Driver locations",
-
     "onMap": "on map",
     "showAll": "Show All",
-
     "refreshFailed": "Refresh failed — tap to retry",
-
     "noDriverLocations": "No driver locations",
     "waitingForLocations": "Driver locations will appear here when location tracking starts.",
-
     "latitude": "Latitude",
     "longitude": "Longitude",
-
     "loading": "Loading locations...",
     "unavailable": "Location unavailable",
     "alwaysRequiredTitle": "Allow location all the time",
@@ -345,11 +284,6 @@
     "continue": "Continue",
     "openSettings": "Open Settings"
   },
-
-
-
-  
-
   "forceUpdate": {
     "brandName": "SPARK GO",
     "updateFailed": "Update Failed",
@@ -357,37 +291,30 @@
     "restartingTitle": "Restarting Spark Go",
     "downloadingTitle": "Updating Spark Go",
     "updateTitle": "Time for an Update!",
-
     "otaErrorDescription": "Unable to install the update. Check your connection and try again.",
     "connectionErrorDescription": "We couldn't verify your app version. Please check your internet connection and try again.",
     "restartingDescription": "Update downloaded successfully. Restarting the application...",
     "downloadingDescription": "A new update is available. Downloading the latest improvements...",
     "updateDescription": "We've made improvements to Spark Go. Update your app to enjoy the latest features and continue working.",
-
     "updateFailedBadge": "UPDATE FAILED",
     "connectionIssueBadge": "CONNECTION ISSUE",
     "frontendUpdateBadge": "FRONTEND UPDATE",
     "newVersionBadge": "NEW VERSION AVAILABLE",
-
     "versionRequirement": "VERSION REQUIREMENT",
     "installedVersion": "Your installed version",
     "minimumRequired": "Minimum required",
     "build": "Build {{version}}",
-
     "openStoreError": "Unable to open Google Play. Please open it manually.",
     "checkUpdateError": "Unable to check for updates.",
-
     "updateApplication": "Update Application",
     "restartingApplication": "Restarting Application...",
     "downloadingUpdate": "Downloading Update...",
     "retryUpdate": "Retry Update",
     "tryAgain": "Try Again",
     "alreadyUpdated": "Already Updated? Check Again",
-
     "footer": "Your work matters. Keep Spark Go up to date.",
     "bottomBranding": "SPARK GO · VERSION CHECK"
   },
-
   "issues": {
     "title": "Issues",
     "submitTitle": "Submit Issue",
@@ -427,5 +354,37 @@
     "microphonePermission": "Microphone permission is required.",
     "recordFailed": "Unable to record voice note",
     "playFailed": "Unable to play voice note"
+  },
+  "statsExport": {
+    "button": "Export",
+    "title": "Export Performance Report",
+    "period": "Period",
+    "format": "Format",
+    "image": "Image",
+    "excel": "Excel",
+    "ordersExcel": "Detailed Excel",
+    "ordersHint": "One row per order: order ID, driver, pickup & delivery times, duration and photo links.",
+    "dailyTargets": "Daily Target (orders)",
+    "bike": "Bike",
+    "car": "Car",
+    "targetHint": "Target = daily target × number of days in the period.",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "rangeInvalid": "Choose both a start and an end date.",
+    "rangeReversed": "The end date cannot be before the start date.",
+    "rangeFuture": "The end date cannot be in the future.",
+    "export": "Export",
+    "exporting": "Exporting...",
+    "cancel": "Cancel",
+    "noDrivers": "No active drivers to export.",
+    "failed": "Unable to export the report.",
+    "preview": "Report Preview",
+    "shareImage": "Share Image"
+  },
+  "statsPage": {
+    "today": "Today",
+    "week": "Week",
+    "month": "Month"
   }
 }

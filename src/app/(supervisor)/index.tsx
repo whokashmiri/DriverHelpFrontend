@@ -44,7 +44,7 @@ const COLORS = {
   errorLight: "#FDECEC",
 };
 
-type DriverStatFilter = "all" | "working" | "notStarted";
+type DriverStatFilter = "all" | "working" | "break" | "notStarted";
 
 type DashboardDriverRow = {
   _id: string;
@@ -83,6 +83,8 @@ type DashboardDriverRow = {
     totalHours: number;
 
     workingNow: boolean;
+
+    onBreak?: boolean;
   };
 };
 
@@ -215,14 +217,26 @@ export default function SupervisorHomeScreen() {
         }, delayMs);
       };
 
-      const setDriverWorking = (driverId: string, isWorking: boolean) => {
+      const setDriverWorking = (
+        driverId: string,
+        isWorking: boolean,
+        onBreakUpdate?: boolean,
+      ) => {
         setDashboardDrivers((current) =>
           current.map((item) => {
             if (item.driver._id !== driverId) {
               return item;
             }
 
-            if (item.todayWork.workingNow === isWorking) {
+            // Unknown break state (e.g. a GPS ping) keeps the current one.
+            const onBreak = !isWorking
+              ? false
+              : (onBreakUpdate ?? Boolean(item.todayWork.onBreak));
+
+            if (
+              item.todayWork.workingNow === isWorking &&
+              Boolean(item.todayWork.onBreak) === onBreak
+            ) {
               return item;
             }
 
@@ -231,6 +245,7 @@ export default function SupervisorHomeScreen() {
               todayWork: {
                 ...item.todayWork,
                 workingNow: isWorking,
+                onBreak,
               },
             };
           }),
@@ -243,7 +258,11 @@ export default function SupervisorHomeScreen() {
         if (update.driverId === user?.id) {
           setSupervisorIsWorking(update.isWorking);
         } else {
-          setDriverWorking(update.driverId, update.isWorking);
+          setDriverWorking(
+            update.driverId,
+            update.isWorking,
+            update.isWorking && update.isOnBreak === true,
+          );
         }
 
         scheduleRefresh();
@@ -401,7 +420,15 @@ export default function SupervisorHomeScreen() {
 
   const totalDrivers = driverRows.length;
 
-  const actualWorkingDrivers = driverRows.filter((driver) => driver.workingNow);
+  // On-break drivers are still in their shift but grouped under "Break".
+  const isOnBreak = (driver: DashboardDriverRow) =>
+    driver.workingNow && driver.todayWork.onBreak === true;
+
+  const breakDrivers = driverRows.filter(isOnBreak);
+
+  const actualWorkingDrivers = driverRows.filter(
+    (driver) => driver.workingNow && !isOnBreak(driver),
+  );
 
   const notWorkingDrivers = driverRows.filter((driver) => !driver.workingNow);
 
@@ -417,19 +444,25 @@ export default function SupervisorHomeScreen() {
 
   const notWorkingCount = notWorkingDrivers.length;
 
+  const breakCount = breakDrivers.length;
+
   const visibleDrivers =
     selectedStat === "working"
       ? workingDrivers
-      : selectedStat === "notStarted"
+      : selectedStat === "break"
+        ? breakDrivers
+        : selectedStat === "notStarted"
         ? notWorkingDrivers
         : allVisibleRows;
 
   const sectionTitle =
     selectedStat === "working"
       ? t("supervisor.workingNow", "Working")
-      : selectedStat === "notStarted"
-        ? t("supervisor.notWorking", "Not Working")
-        : t("supervisor.drivers", "Drivers");
+      : selectedStat === "break"
+        ? t("supervisor.break", "Break")
+        : selectedStat === "notStarted"
+          ? t("supervisor.notWorking", "Not Working")
+          : t("supervisor.drivers", "Drivers");
 
   return (
     <SafeAreaProvider>
@@ -467,6 +500,13 @@ export default function SupervisorHomeScreen() {
                     value={String(workingCount)}
                     active={selectedStat === "working"}
                     onPress={() => setSelectedStat("working")}
+                  />
+
+                  <StatCard
+                    label={t("supervisor.break", "Break")}
+                    value={String(breakCount)}
+                    active={selectedStat === "break"}
+                    onPress={() => setSelectedStat("break")}
                   />
 
                   <StatCard
@@ -511,6 +551,11 @@ export default function SupervisorHomeScreen() {
                               "supervisor.noWorkingDrivers",
                               "No drivers are working",
                             )
+                          : selectedStat === "break"
+                            ? t(
+                                "supervisor.noBreakDrivers",
+                                "No drivers are on break",
+                              )
                           : selectedStat === "notStarted"
                             ? t(
                                 "supervisor.allDriversStarted",
@@ -583,6 +628,7 @@ function DriverRow({ driver }: { driver: DashboardDriverRow }) {
   const isSupervisor = driver.isSupervisorSelf === true;
 
   const hasStarted = driver.workingNow;
+  const onBreak = hasStarted && driver.todayWork.onBreak === true;
 
   return (
     <Pressable
@@ -655,19 +701,29 @@ function DriverRow({ driver }: { driver: DashboardDriverRow }) {
           style={[
             styles.workBadge,
 
-            hasStarted ? styles.workingBadge : styles.notStartedBadge,
+            onBreak
+              ? styles.onBreakBadge
+              : hasStarted
+                ? styles.workingBadge
+                : styles.notStartedBadge,
           ]}
         >
           <Text
             style={[
               styles.workBadgeText,
 
-              hasStarted ? styles.workingText : styles.notStartedText,
+              onBreak
+                ? styles.onBreakText
+                : hasStarted
+                  ? styles.workingText
+                  : styles.notStartedText,
             ]}
           >
-            {hasStarted
-              ? t("supervisor.workingNow", "Working")
-              : t("supervisor.notWorking", "Not Working")}
+            {onBreak
+              ? t("supervisor.break", "Break")
+              : hasStarted
+                ? t("supervisor.workingNow", "Working")
+                : t("supervisor.notWorking", "Not Working")}
           </Text>
         </View>
 
@@ -1034,6 +1090,14 @@ const styles = StyleSheet.create({
 
   notStartedBadge: {
     backgroundColor: COLORS.light,
+  },
+
+  onBreakBadge: {
+    backgroundColor: "#FFF7E6",
+  },
+
+  onBreakText: {
+    color: "#B45309",
   },
 
   workBadgeText: {

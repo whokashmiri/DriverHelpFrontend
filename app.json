@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "Spark Go",
@@ -8,11 +7,9 @@
     "icon": "./assets/ic_launcher.png",
     "scheme": "tosh",
     "userInterfaceStyle": "automatic",
-
     "ios": {
       "icon": "./assets/ic_launcher.png"
     },
-
     "android": {
       "package": "com.drivo.mobileapp",
       "googleServicesFile": "./google-services.json",
@@ -23,12 +20,10 @@
       },
       "predictiveBackGestureEnabled": false
     },
-
     "web": {
       "output": "static",
       "favicon": "./assets/ic_launcher.png"
     },
-
     "plugins": [
       "expo-router",
       "@maplibre/maplibre-react-native",
@@ -66,22 +61,19 @@
           "microphonePermission": "Allow Spark Go to use the microphone to record voice notes for issues.",
           "enableBackgroundPlayback": false
         }
-      ]
+      ],
+      "expo-sharing"
     ],
-
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
-
     "runtimeVersion": {
       "policy": "appVersion"
     },
-
     "updates": {
       "url": "https://u.expo.dev/94655ac3-adb5-48e7-81d1-8c4047185f4a"
     },
-
     "extra": {
       "eas": {
         "projectId": "94655ac3-adb5-48e7-81d1-8c4047185f4a"

@@ -7,21 +7,17 @@
     "permissionRequired": "الإذن مطلوب",
     "active": "نشط",
     "inactive": "غير نشط",
-
     "viewAll": "عرض جميع السائقين",
-
     "retry": "إعادة المحاولة",
     "cancel": "إلغاء",
     "save": "حفظ",
     "you": "أنت",
-    "name":"سبارك قو",
+    "name": "سبارك قو",
     "edit": "تعديل"
   },
-
   "stats": {
     "title": "الإحصائيات",
     "supervisorSubtitle": "متابعة نشاط السائقين وأداء العمل",
-
     "today": "اليوم",
     "week": "هذا الأسبوع",
     "month": "هذا الشهر",
@@ -30,154 +26,114 @@
     "delivered": "تم التوصيل",
     "workingTime": "وقت العمل",
     "workTime": "العمل",
-
     "loadFailed": "تعذر تحميل الإحصائيات",
-
     "customRange": "تقرير مخصص",
     "customRangeSubtitle": "تصفية حسب التاريخ والسائق",
-
     "driver": "السائق",
     "wholeTeam": "جميع السائقين",
     "allDrivers": "كل السائقين",
-
     "from": "من",
     "to": "إلى",
-
     "invalidDate": "استخدم تنسيق التاريخ YYYY-MM-DD",
     "invalidRange": "تاريخ النهاية لا يمكن أن يكون قبل تاريخ البداية",
-
     "rangeLoadFailed": "تعذر تحميل الإحصائيات المفلترة",
-
     "applyFilter": "تطبيق الفلتر",
-
     "quickOverview": "نظرة عامة سريعة",
-
     "activeOrders": "نشط",
-
     "team": "الفريق",
-
     "selectDriver": "اختر السائق",
     "selectDriverDescription": "اختر سائقًا واحدًا أو جميع السائقين"
   },
-
   "header": {
     "profile": "الملف الشخصي",
     "terms": "الشروط والأحكام",
     "english": "EN",
     "arabic": "ع"
   },
-
   "supervisor": {
     "dashboard": "لوحة تحكم المشرف",
     "dashboardLoadFailed": "تعذر تحميل لوحة التحكم",
-
     "totalDrivers": "السائقون",
     "drivers": "السائقون",
-
     "workingNow": "يعمل الآن",
     "notWorking": "لا يعمل",
-
     "noWorkingDrivers": "لم يبدأ أي سائق العمل بعد",
     "allDriversStarted": "جميع السائقين بدأوا العمل",
     "noDrivers": "لا يوجد سائقون",
-
     "quickActions": "إجراءات سريعة",
-
     "allDrivers": "السائقون",
     "liveMap": "الخريطة المباشرة",
     "deliveredToday": "اليوم",
     "deliveredMonth": "الشهر",
     "firstShift": "البداية",
     "lastShift": "النهاية",
-    "totalTime": "المجموع"
+    "totalTime": "المجموع",
+    "break": "استراحة",
+    "noBreakDrivers": "لا يوجد مناديب في استراحة"
   },
-
   "terms": {
     "title": "الشروط والأحكام",
     "lastUpdated": "آخر تحديث: سبتمبر 2026",
-
     "useTitle": "استخدام التطبيق",
     "useBody": "يتم توفير تطبيق سبارك قو للسائقين والمشرفين المصرح لهم لإدارة عمليات التوصيل، ومناوبات العمل، والطلبات، والمعلومات التشغيلية ذات الصلة.",
-
     "locationTitle": "معلومات الموقع",
     "locationBody": "قد يتم جمع معلومات موقع السائق أثناء مناوبات العمل النشطة لدعم المراقبة التشغيلية، وإدارة عمليات التوصيل، وسجل المسارات.",
-
     "accountTitle": "مسؤولية الحساب",
     "accountBody": "يتحمل المستخدمون مسؤولية الحفاظ على سرية بيانات تسجيل الدخول الخاصة بهم واستخدام التطبيق فقط لأغراض العمل المصرح بها.",
-
     "photosTitle": "صور التوصيل",
     "photosBody": "قد يتم الاحتفاظ بصور الاستلام والتوصيل التي يتم إرسالها عبر التطبيق كجزء من سجل عمليات التوصيل.",
-
     "changesTitle": "التغييرات",
     "changesBody": "قد يتم تحديث هذه الشروط من وقت لآخر. ويُعد استمرار استخدام التطبيق بعد أي تحديث موافقة على الشروط المعدلة."
   },
-
   "driver": {
     "welcome": "مرحبًا",
     "home": "الرئيسية",
     "orders": "الطلبات",
     "shifts": "المناوبات",
     "stats": "الإحصائيات",
-
     "activeOrderFailed": "تعذر تحميل الطلبات",
     "startShiftFirst": "ابدأ المناوبة أولاً",
     "newOrder": "طلب جديد",
     "activeDelivery": "توصيل نشط",
     "activeDeliveries": "التوصيلات النشطة",
-
     "startShift": "بدء المناوبة",
     "endShift": "إنهاء المناوبة",
-
     "recentDeliveries": "عمليات التوصيل الأخيرة",
     "delivery": "التوصيل",
     "active": "نشط",
     "done": "مكتمل",
-
     "noOrdersForPeriod": "لا توجد طلبات خلال هذه الفترة",
     "deactivateConfirmTitle": "تعطيل السائق؟",
     "deactivateConfirmMessage": "هل أنت متأكد أنك تريد تعطيل هذا السائق؟ لن يتمكن السائق من استخدام التطبيق حتى يتم تفعيله مرة أخرى.",
     "deactivate": "تعطيل السائق",
-
     "passwordOptional": "اتركه فارغًا للإبقاء على كلمة المرور الحالية"
   },
-
   "orders": {
     "pickup": "الاستلام",
     "deliveryPhoto": "التوصيل",
-
     "pickupTime": "وقت الاستلام",
     "deliveryTime": "وقت التوصيل",
-
     "cameraPermission": "يلزم السماح بالوصول إلى الكاميرا.",
-
     "photoFailed": "تعذر التقاط الصورة",
     "pickupUploadFailed": "تعذر حفظ صورة الاستلام",
     "deliveryUploadFailed": "تعذر إكمال التوصيل",
-
     "notesPlaceholder": "إضافة ملاحظات",
     "notesSaved": "تم الحفظ مع الاستلام",
     "notesBeforePickup": "سيتم حفظ هذه الملاحظة مع عملية الاستلام.",
-
     "loadFailed": "تعذر تحميل الطلبات",
     "history": "سجل الطلبات",
     "empty": "لا توجد طلبات",
     "delivered": "تم التوصيل",
     "pickedUp": "تم الاستلام",
-
     "delivery": "التوصيل",
     "duration": "المدة",
     "title": "الطلبات",
-
     "activeOrders": "الطلبات النشطة",
     "supervisorSubtitle": "عرض الطلبات النشطة الخاصة بسائقيك",
-
     "active": "نشط",
-
     "loading": "جارٍ تحميل الطلبات النشطة...",
-
     "noActiveOrders": "لا توجد طلبات نشطة",
     "noActiveOrdersDescription": "لا توجد حاليًا طلبات استلام نشطة لدى السائقين.",
-
     "photoSaving": "جارٍ الحفظ...",
     "photoSaved": "تم الحفظ",
     "photoLocked": "مقفل",
@@ -204,7 +160,6 @@
     "noOrdersSelectedRange": "لا توجد طلبات لهذا النطاق الزمني",
     "driverHistoryCalendarHelp": "اضغط على يوم لعرض طلبات ذلك اليوم فقط. اضغط على يوم آخر لتحديد نطاق زمني."
   },
-
   "shifts": {
     "loadFailed": "تعذر تحميل المناوبات",
     "emptyForPeriod": "لا توجد مناوبات خلال هذه الفترة",
@@ -214,26 +169,28 @@
     "completed": "مكتملة",
     "start": "البداية",
     "end": "النهاية",
-
     "finishTitle": "إنهاء المناوبة؟",
     "finishDescription": "لقد أنجزت عملك لليوم. هل تريد إنهاء المناوبة والحصول على بعض الراحة؟",
     "timeWorked": "وقت العمل",
     "getSomeRest": "إنهاء المناوبة",
     "continueWorking": "متابعة العمل",
     "autoFinished": "تم إنهاء مناوبتك تلقائيًا في نهاية اليوم",
-  "targetNotReached": "لم يتم تحقيق هدف التوصيل اليومي",
-  "targetWarning": "لم تكمل هدف التوصيل الخاص باليوم.",
-  "finishAnyway": "لا يزال بإمكانك إنهاء ورديتك."
-
+    "targetNotReached": "لم يتم تحقيق هدف التوصيل اليومي",
+    "targetWarning": "لم تكمل هدف التوصيل الخاص باليوم.",
+    "finishAnyway": "لا يزال بإمكانك إنهاء ورديتك.",
+    "onBreak": "في استراحة",
+    "takeBreak": "استراحة",
+    "endBreak": "إنهاء الاستراحة وبدء العمل",
+    "endBreakFirst": "أنهِ الاستراحة لإنشاء طلب جديد",
+    "startBreakFailed": "تعذر بدء الاستراحة",
+    "endBreakFailed": "تعذر إنهاء الاستراحة"
   },
-
   "filters": {
     "today": "اليوم",
     "sevenDays": "7 أيام",
     "thirtyDays": "30 يومًا",
     "all": "الكل"
   },
-
   "profile": {
     "driver": "سائق",
     "active": "نشط",
@@ -249,38 +206,28 @@
     "password": "كلمة المرور الجديدة",
     "vehicleType": "نوع المركبة"
   },
-
   "auth": {
     "logout": "تسجيل الخروج",
     "logoutFailed": "تعذر تسجيل الخروج",
     "password": "كلمة المرور",
     "loginTitle": "تسجيل الدخول",
     "loginSubtitle": "أدخل رقم الإقامة وكلمة المرور",
-
     "iqamaId": "رقم الإقامة",
     "iqamaPlaceholder": "أدخل رقم الإقامة",
-
     "passwordPlaceholder": "أدخل كلمة المرور",
-
     "iqamaRequired": "رقم الإقامة مطلوب",
     "passwordRequired": "كلمة المرور مطلوبة",
-
     "login": "تسجيل الدخول",
     "loginFailed": "تعذر تسجيل الدخول",
-
     "unsupportedRole": "لا يمكن لهذا الحساب الوصول إلى تطبيق الجوال",
-
     "noAccount": "ليس لديك حساب؟",
     "register": "إنشاء حساب"
   },
-
   "drivers": {
     "title": "السائقون",
     "subtitle": "إنشاء وإدارة سائقي التوصيل",
-
     "create": "إنشاء سائق",
     "createSubtitle": "أدخل معلومات حساب السائق",
-
     "namePlaceholder": "أدخل اسم السائق",
     "iqamaPlaceholder": "أدخل رقم الإقامة",
     "phonePlaceholder": "أدخل رقم الهاتف",
@@ -288,27 +235,19 @@
     "shortName": "الاسم المختصر",
     "shortNamePlaceholder": "أحمد",
     "createDriver": "إنشاء سائق",
-
     "yourDrivers": "السائقون لديك",
-
     "driver": "سائق",
     "viewDriver": "عرض السائق",
-
     "noDrivers": "لا يوجد سائقون بعد",
     "noDriversDescription": "أنشئ أول سائق باستخدام النموذج أعلاه.",
-
     "loadFailed": "تعذر تحميل السائقين",
     "invalidCreate": "الاسم ورقم الإقامة وكلمة مرور لا تقل عن 6 أحرف مطلوبة",
     "createFailed": "تعذر إنشاء السائق",
-
     "detailsLoadFailed": "تعذر تحميل بيانات السائق",
     "statusFailed": "تعذر تحديث حالة السائق",
-
     "information": "معلومات السائق",
-
     "deactivate": "تعطيل السائق",
     "activate": "تفعيل السائق",
-
     "callFailed": "تعذر فتح تطبيق الهاتف",
     "whatsappFailed": "تعذر فتح واتساب",
     "profilePicture": "صورة الملف الشخصي",
@@ -324,24 +263,18 @@
     "plateEnglish": "رقم اللوحة (بالإنجليزية)",
     "plateArabic": "رقم اللوحة (بالعربية)"
   },
-
   "location": {
     "latest": "آخر موقع",
     "none": "لا يوجد موقع متاح",
     "loadFailed": "تعذر تحميل مواقع السائقين",
     "liveTracking": "مواقع السائقين",
-
     "onMap": "على الخريطة",
     "showAll": "عرض الكل",
-
     "refreshFailed": "فشل التحديث — اضغط لإعادة المحاولة",
-
     "noDriverLocations": "لا توجد مواقع للسائقين",
     "waitingForLocations": "ستظهر مواقع السائقين هنا عند بدء تتبع الموقع.",
-
     "latitude": "خط العرض",
     "longitude": "خط الطول",
-
     "loading": "جارٍ تحميل المواقع...",
     "unavailable": "الموقع غير متاح",
     "alwaysRequiredTitle": "السماح بالوصول إلى الموقع طوال الوقت",
@@ -351,8 +284,6 @@
     "continue": "متابعة",
     "openSettings": "فتح الإعدادات"
   },
-
-
   "forceUpdate": {
     "brandName": "SPARK GO",
     "updateFailed": "فشل التحديث",
@@ -360,37 +291,30 @@
     "restartingTitle": "جارٍ إعادة تشغيل Spark Go",
     "downloadingTitle": "جارٍ تحديث Spark Go",
     "updateTitle": "حان وقت التحديث!",
-
     "otaErrorDescription": "تعذر تثبيت التحديث. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
     "connectionErrorDescription": "تعذر التحقق من إصدار التطبيق. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.",
     "restartingDescription": "تم تنزيل التحديث بنجاح. جارٍ إعادة تشغيل التطبيق...",
     "downloadingDescription": "يتوفر تحديث جديد. جارٍ تنزيل أحدث التحسينات...",
     "updateDescription": "لقد أجرينا تحسينات على Spark Go. حدّث التطبيق للاستمتاع بأحدث الميزات ومواصلة العمل.",
-
     "updateFailedBadge": "فشل التحديث",
     "connectionIssueBadge": "مشكلة في الاتصال",
     "frontendUpdateBadge": "تحديث التطبيق",
     "newVersionBadge": "إصدار جديد متوفر",
-
     "versionRequirement": "متطلبات الإصدار",
     "installedVersion": "الإصدار المثبت لديك",
     "minimumRequired": "الحد الأدنى المطلوب",
     "build": "الإصدار {{version}}",
-
     "openStoreError": "تعذر فتح متجر Google Play. يرجى فتحه يدويًا.",
     "checkUpdateError": "تعذر التحقق من التحديثات.",
-
     "updateApplication": "تحديث التطبيق",
     "restartingApplication": "جارٍ إعادة تشغيل التطبيق...",
     "downloadingUpdate": "جارٍ تنزيل التحديث...",
     "retryUpdate": "إعادة محاولة التحديث",
     "tryAgain": "حاول مرة أخرى",
     "alreadyUpdated": "هل قمت بالتحديث بالفعل؟ تحقق مرة أخرى",
-
     "footer": "عملك مهم. حافظ على تحديث Spark Go باستمرار.",
     "bottomBranding": "SPARK GO · التحقق من الإصدار"
   },
-
   "issues": {
     "title": "البلاغات",
     "submitTitle": "إرسال بلاغ",
@@ -430,5 +354,37 @@
     "microphonePermission": "يلزم السماح بالوصول إلى الميكروفون.",
     "recordFailed": "تعذر تسجيل الرسالة الصوتية",
     "playFailed": "تعذر تشغيل الرسالة الصوتية"
+  },
+  "statsExport": {
+    "button": "تصدير",
+    "title": "تصدير تقرير الأداء",
+    "period": "الفترة",
+    "format": "الصيغة",
+    "image": "صورة",
+    "excel": "إكسل",
+    "ordersExcel": "إكسل تفصيلي",
+    "ordersHint": "صف لكل طلب: رقم الطلب، المندوب، وقت الاستلام والتوصيل، المدة وروابط الصور.",
+    "dailyTargets": "التارقت اليومي (طلبات)",
+    "bike": "دباب",
+    "car": "سيارة",
+    "targetHint": "التارقت = التارقت اليومي × عدد أيام الفترة.",
+    "custom": "مخصص",
+    "from": "من",
+    "to": "إلى",
+    "rangeInvalid": "اختر تاريخ البداية وتاريخ النهاية.",
+    "rangeReversed": "لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية.",
+    "rangeFuture": "لا يمكن أن يكون تاريخ النهاية في المستقبل.",
+    "export": "تصدير",
+    "exporting": "جاري التصدير...",
+    "cancel": "إلغاء",
+    "noDrivers": "لا يوجد مناديب نشطين للتصدير.",
+    "failed": "تعذر تصدير التقرير.",
+    "preview": "معاينة التقرير",
+    "shareImage": "مشاركة الصورة"
+  },
+  "statsPage": {
+    "today": "اليوم",
+    "week": "الأسبوع",
+    "month": "الشهر"
   }
 }

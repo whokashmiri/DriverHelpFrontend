@@ -19,7 +19,14 @@ import * as ImagePicker from "expo-image-picker";
 import { Camera } from "expo-camera";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { ImagePlus, Pencil, Trash2, X } from "lucide-react-native";
+import {
+  Coffee,
+  ImagePlus,
+  Pencil,
+  Play,
+  Trash2,
+  X,
+} from "lucide-react-native";
 import { AppScreen } from "../../components/AppScreen";
 import DriverCamera, {
   type DriverCameraPhoto,
@@ -61,6 +68,8 @@ import {
   formatDateTime,
   getErrorMessage,
 } from "../../utils";
+
+const BREAK_COLOR = "#B45309";
 
 const COLORS = {
   black: "#0A090C",
@@ -134,6 +143,11 @@ export default function DriverHomeScreen() {
     endShift,
     isStarting,
     isEnding,
+    isOnBreak,
+    breakTimer,
+    startBreak,
+    endBreak,
+    isTogglingBreak,
   } = useShift(language);
 
   const { startTracking } = useLocationTracking({
@@ -446,6 +460,26 @@ export default function DriverHomeScreen() {
     };
   }, [uploadingPickup, pickupPhoto?.time]);
 
+  const handleToggleBreak = async () => {
+    try {
+      if (isOnBreak) {
+        await endBreak();
+      } else {
+        await startBreak();
+      }
+    } catch (error) {
+      Alert.alert(
+        t("common.error", "Error"),
+        getErrorMessage(
+          error,
+          isOnBreak
+            ? t("shifts.endBreakFailed", "Unable to end break")
+            : t("shifts.startBreakFailed", "Unable to start break"),
+        ),
+      );
+    }
+  };
+
   const handleStartShift = async () => {
     try {
       if (!(await requireAlwaysLocation())) {
@@ -592,6 +626,13 @@ export default function DriverHomeScreen() {
     if (type === "pickup") {
       if (!isWorking) {
         setOrderError(t("driver.startShiftFirst", "Start your shift first"));
+        return;
+      }
+
+      if (isOnBreak) {
+        setOrderError(
+          t("shifts.endBreakFirst", "End your break to create a new order"),
+        );
         return;
       }
     } else if (
@@ -929,7 +970,8 @@ export default function DriverHomeScreen() {
                 isOpeningCamera={isOpeningCamera}
                 uploadingDelivery={false}
                 busy={uploadingDelivery}
-                isWorking={isWorking}
+                isWorking={isWorking && !isOnBreak}
+                isOnBreak={isOnBreak}
                 error={orderError}
                 onPickup={() => void takeOrderPhoto("pickup")}
                 onDelivery={() => undefined}
@@ -970,6 +1012,10 @@ export default function DriverHomeScreen() {
                 onEnd={handleEndShift}
                 canEndShift={canEndShift}
                 checkingShiftEnd={checkingShiftEnd}
+                isOnBreak={isOnBreak}
+                breakTimer={breakTimer}
+                isTogglingBreak={isTogglingBreak}
+                onToggleBreak={() => void handleToggleBreak()}
               />
             </View>
           )}
@@ -1154,6 +1200,7 @@ function InlineOrderCreator({
   isOpeningCamera,
   busy = false,
   isWorking,
+  isOnBreak = false,
   error,
   onPickup,
   onDelivery,
@@ -1177,6 +1224,7 @@ function InlineOrderCreator({
   onDismissError: () => void;
   uploadingDelivery: boolean;
   isWorking: boolean;
+  isOnBreak?: boolean;
   error: string | null;
   onPickup: () => void;
   onDelivery: () => void;
@@ -1312,7 +1360,9 @@ function InlineOrderCreator({
 
       {!isWorking && !activeOrder && (
         <Text style={styles.startShiftHint}>
-          {t("driver.startShiftFirst", "Start your shift to create an order")}
+          {isOnBreak
+            ? t("shifts.endBreakFirst", "End your break to create a new order")
+            : t("driver.startShiftFirst", "Start your shift to create an order")}
         </Text>
       )}
     </View>
@@ -1464,6 +1514,10 @@ function ShiftControl({
   canEndShift,
   onStart,
   onEnd,
+  isOnBreak,
+  breakTimer,
+  isTogglingBreak,
+  onToggleBreak,
 }: {
   isWorking: boolean;
   timer: string;
@@ -1473,39 +1527,127 @@ function ShiftControl({
   canEndShift: boolean;
   onStart: () => void;
   onEnd: () => void;
+  isOnBreak: boolean;
+  breakTimer: string;
+  isTogglingBreak: boolean;
+  onToggleBreak: () => void;
 }) {
   const { t } = useTranslation();
 
-  const loading = isWorking ? isEnding || checkingShiftEnd : isStarting;
+  if (!isWorking) {
+    return (
+      <Pressable
+        onPress={onStart}
+        disabled={isStarting}
+        style={({ pressed }) => [
+          styles.shiftButton,
+          pressed && styles.shiftButtonPressed,
+          isStarting && styles.disabledButton,
+        ]}
+      >
+        {isStarting ? (
+          <ActivityIndicator color={COLORS.white} />
+        ) : (
+          <>
+            <View style={styles.shiftDot} />
+            <View style={styles.shiftButtonContent}>
+              <Text style={styles.shiftButtonTitle}>
+                {t("driver.startShift", "Start Shift")}
+              </Text>
+            </View>
+          </>
+        )}
+      </Pressable>
+    );
+  }
+
+  const ending = isEnding || checkingShiftEnd;
+  const endDisabled = ending || isTogglingBreak || !canEndShift;
+  const breakDisabled = isTogglingBreak || ending;
 
   return (
-    <Pressable
-      onPress={isWorking ? onEnd : onStart}
-      disabled={loading || (isWorking && !canEndShift)}
-      style={({ pressed }) => [
-        styles.shiftButton,
-        isWorking && styles.shiftButtonWorking,
-        pressed && styles.shiftButtonPressed,
-        (loading || (isWorking && !canEndShift)) && styles.disabledButton,
-      ]}
-    >
-      {loading ? (
-        <ActivityIndicator color={COLORS.white} />
-      ) : (
-        <>
-          <View style={[styles.shiftDot, isWorking && styles.shiftDotActive]} />
-          <View style={styles.shiftButtonContent}>
-            <Text style={styles.shiftButtonTitle}>
-              {isWorking
-                ? t("driver.endShift", "End Shift")
-                : t("driver.startShift", "Start Shift")}
-            </Text>
-
-            {isWorking && <Text style={styles.shiftButtonTimer}>{timer}</Text>}
-          </View>
-        </>
+    <View>
+      {isOnBreak && (
+        <View style={styles.breakBanner}>
+          <Coffee size={16} color={BREAK_COLOR} />
+          <Text style={styles.breakBannerText}>
+            {t("shifts.onBreak", "On Break")}
+          </Text>
+          <Text style={styles.breakBannerTimer}>{breakTimer}</Text>
+        </View>
       )}
-    </Pressable>
+
+      <View style={styles.shiftActionsRow}>
+        <Pressable
+          onPress={onToggleBreak}
+          disabled={breakDisabled}
+          style={({ pressed }) => [
+            styles.shiftButton,
+            styles.shiftActionButton,
+            isOnBreak ? styles.resumeWorkButton : styles.breakButton,
+            pressed && styles.shiftButtonPressed,
+            breakDisabled && styles.disabledButton,
+          ]}
+        >
+          {isTogglingBreak ? (
+            <ActivityIndicator
+              color={isOnBreak ? COLORS.white : BREAK_COLOR}
+            />
+          ) : (
+            <>
+              {isOnBreak ? (
+                <Play size={15} color={COLORS.white} />
+              ) : (
+                <Coffee size={15} color={BREAK_COLOR} />
+              )}
+              <Text
+                style={[
+                  styles.shiftButtonTitle,
+                  styles.shiftActionLabel,
+                  !isOnBreak && styles.breakButtonText,
+                ]}
+              >
+                {isOnBreak
+                  ? t("shifts.endBreak", "End Break & Start Work")
+                  : t("shifts.takeBreak", "Break")}
+              </Text>
+            </>
+          )}
+        </Pressable>
+
+        <Pressable
+          onPress={onEnd}
+          disabled={endDisabled}
+          style={({ pressed }) => [
+            styles.shiftButton,
+            styles.shiftActionButton,
+            styles.shiftButtonWorking,
+            pressed && styles.shiftButtonPressed,
+            endDisabled && styles.disabledButton,
+          ]}
+        >
+          {ending ? (
+            <ActivityIndicator color={COLORS.white} />
+          ) : (
+            <>
+              <View
+                style={[
+                  styles.shiftDot,
+                  !isOnBreak && styles.shiftDotActive,
+                  isOnBreak && styles.shiftDotBreak,
+                ]}
+              />
+              <View style={styles.shiftButtonContent}>
+                <Text style={styles.shiftButtonTitle}>
+                  {t("driver.endShift", "End Shift")}
+                </Text>
+                <Text style={styles.shiftButtonTimer}>{timer}</Text>
+              </View>
+            </>
+          )}
+        </Pressable>
+      </View>
+    </View>
   );
 }
 
@@ -2674,6 +2816,66 @@ const styles = StyleSheet.create({
 
   shiftButtonWorking: {
     backgroundColor: COLORS.secondary,
+  },
+
+  shiftActionsRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+
+  shiftActionButton: {
+    flex: 1,
+    width: undefined,
+  },
+
+  shiftActionLabel: {
+    marginLeft: 6,
+    textAlign: "center",
+    flexShrink: 1,
+  },
+
+  breakButton: {
+    backgroundColor: "#FFF7E6",
+    borderWidth: 1,
+    borderColor: "#F5C97A",
+  },
+
+  breakButtonText: {
+    color: BREAK_COLOR,
+  },
+
+  resumeWorkButton: {
+    backgroundColor: COLORS.success,
+  },
+
+  shiftDotBreak: {
+    backgroundColor: "#FCD34D",
+  },
+
+  breakBanner: {
+    marginTop: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 12,
+    backgroundColor: "#FFF7E6",
+    borderWidth: 1,
+    borderColor: "#F5C97A",
+  },
+
+  breakBannerText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: "900",
+    color: BREAK_COLOR,
+  },
+
+  breakBannerTimer: {
+    fontSize: 12,
+    fontWeight: "900",
+    color: BREAK_COLOR,
   },
 
   shiftButtonPressed: {

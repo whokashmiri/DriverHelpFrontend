@@ -12,6 +12,8 @@ import {
   type SupervisorOrdersResponse,
 } from "../types/order";
 
+import type { SupervisorOrdersExportResponse } from "../utils/statsExport";
+
 import { api, API_BASE_URL, getToken } from "./client";
 
 function getFileFromUri(uri: string, name: string) {
@@ -250,6 +252,20 @@ export async function getSupervisorOrders(params: SupervisorOrdersQuery = {}) {
               to: params.to,
             }
           : {}),
+      },
+    },
+  );
+
+  return response.data;
+}
+
+export async function getSupervisorOrdersExport(from: string, to: string) {
+  const response = await api.get<SupervisorOrdersExportResponse>(
+    "/orders/supervisor/export",
+    {
+      params: {
+        from,
+        to,
       },
     },
   );

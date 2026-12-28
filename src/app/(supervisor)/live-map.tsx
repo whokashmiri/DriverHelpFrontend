@@ -101,6 +101,10 @@ export default function LiveMapScreen() {
     Record<string, boolean>
   >({});
 
+  const [liveBreakStatus, setLiveBreakStatus] = useState<
+    Record<string, boolean>
+  >({});
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
@@ -206,18 +210,28 @@ export default function LiveMapScreen() {
       // 2. LOAD DRIVER WORKING STATUS
       if (driversResult.status === "fulfilled") {
         const statuses: Record<string, boolean> = {};
+        const breaks: Record<string, boolean> = {};
 
         for (const driver of driversResult.value.drivers ?? []) {
           const id = driver._id ?? driver.id;
 
           if (id) {
-            statuses[id] = driver.workStatus === "working";
+            // A driver on break is still inside their shift.
+            statuses[id] =
+              driver.workStatus === "working" ||
+              driver.workStatus === "on_break";
+            breaks[id] = driver.workStatus === "on_break";
           }
         }
 
         setLiveWorkingStatus((current) => ({
           ...current,
           ...statuses,
+        }));
+
+        setLiveBreakStatus((current) => ({
+          ...current,
+          ...breaks,
         }));
       } else {
         console.warn(
@@ -377,6 +391,11 @@ export default function LiveMapScreen() {
         setLiveWorkingStatus((current) => ({
           ...current,
           [update.driverId]: update.isWorking,
+        }));
+
+        setLiveBreakStatus((current) => ({
+          ...current,
+          [update.driverId]: update.isWorking && update.isOnBreak === true,
         }));
 
         // Newly working driver may not be on the map yet.
@@ -807,6 +826,9 @@ export default function LiveMapScreen() {
                   getDriver(selectedLocation),
                   liveWorkingStatus,
                 )}
+                isOnBreak={
+                  liveBreakStatus[getDriverId(selectedLocation) ?? ""] === true
+                }
                 now={now}
                 onClose={() => setSelectedDriverId(null)}
               />
@@ -830,12 +852,14 @@ export default function LiveMapScreen() {
 function DriverLocationCard({
   location,
   isWorking,
+  isOnBreak = false,
   now,
   onClose,
 }: {
   location: DriverLocation;
 
   isWorking: boolean;
+  isOnBreak?: boolean;
   now: number;
 
   onClose: () => void;
@@ -900,6 +924,7 @@ function DriverLocationCard({
               isWorking && fresh
                 ? styles.workingDotActive
                 : styles.workingDotInactive,
+              isWorking && isOnBreak && styles.workingDotBreak,
             ]}
           />
 
@@ -909,11 +934,14 @@ function DriverLocationCard({
               isWorking && fresh
                 ? styles.workingTextActive
                 : styles.workingTextInactive,
+              isWorking && isOnBreak && styles.workingTextBreak,
             ]}
           >
-            {isWorking
-              ? t("drivers.working", "Working")
-              : t("drivers.notWorking", "Not Working")}
+            {isWorking && isOnBreak
+              ? t("shifts.onBreak", "On Break")
+              : isWorking
+                ? t("drivers.working", "Working")
+                : t("drivers.notWorking", "Not Working")}
           </Text>
         </View>
 
@@ -1130,7 +1158,7 @@ function getDriverWorkingStatus(
    * Additional fallback if the
    * location API ever includes it.
    */
-  if (driver?.workStatus === "working") {
+  if (driver?.workStatus === "working" || driver?.workStatus === "on_break") {
     return true;
   }
 
@@ -1575,6 +1603,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.success,
   },
 
+  workingDotBreak: {
+    backgroundColor: "#F59E0B",
+  },
+
   workingDotInactive: {
     backgroundColor: COLORS.muted,
   },
@@ -1586,6 +1618,10 @@ const styles = StyleSheet.create({
 
   workingTextActive: {
     color: COLORS.success,
+  },
+
+  workingTextBreak: {
+    color: "#B45309",
   },
 
   workingTextInactive: {

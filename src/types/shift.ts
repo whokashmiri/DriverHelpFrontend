@@ -2,6 +2,11 @@ export type ShiftStatus =
   | "active"
   | "completed";
 
+export interface ShiftBreak {
+  startedAt: string;
+  endedAt: string | null;
+}
+
 export interface DriverShift {
   _id?: string;
   id?: string;
@@ -22,6 +27,10 @@ export interface DriverShift {
   durationHours?: number;
 
   status: ShiftStatus;
+
+  breaks?: ShiftBreak[];
+  isOnBreak?: boolean;
+  breakSeconds?: number;
 
   createdAt?: string;
   updatedAt?: string;

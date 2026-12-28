@@ -13,7 +13,7 @@ import {
 
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, ChevronDown, X } from "lucide-react-native";
+import { CalendarDays, ChevronDown, Download, X } from "lucide-react-native";
 import { useAuth } from "../../hooks/useAuth";
 
 import {
@@ -23,6 +23,7 @@ import {
 
 import { getMyDrivers } from "../../api/driverApi";
 import { AppScreen } from "../../components/AppScreen";
+import { StatsExportModal } from "../../components/stats/StatsExportModal";
 import { useLanguage } from "../../context/LanguageContext";
 import type { Driver } from "../../types/driver";
 import type {
@@ -67,6 +68,7 @@ export default function SupervisorStatsScreen() {
   const [selectedDriverId, setSelectedDriverId] =
     useState<DriverFilterValue>("all");
   const [driverModalVisible, setDriverModalVisible] = useState(false);
+  const [exportVisible, setExportVisible] = useState(false);
   const [fromDate, setFromDate] = useState(getDefaultFromDate());
   const [toDate, setToDate] = useState(getTodayDate());
   const [isLoading, setIsLoading] = useState(true);
@@ -185,14 +187,31 @@ export default function SupervisorStatsScreen() {
           <Text style={styles.backText}>← {t("common.back", "Back")}</Text>
         </Pressable>
 
-        <View style={styles.heading}>
-          <Text style={styles.title}>{t("stats.title", "Statistics")}</Text>
-          <Text style={styles.subtitle}>
-            {t(
-              "stats.supervisorSubtitle",
-              "Monitor driver activity and work performance",
-            )}
-          </Text>
+        <View style={styles.headingRow}>
+          <View style={[styles.heading, styles.headingText]}>
+            <Text style={styles.title}>{t("stats.title", "Statistics")}</Text>
+            <Text style={styles.subtitle}>
+              {t(
+                "stats.supervisorSubtitle",
+                "Monitor driver activity and work performance",
+              )}
+            </Text>
+          </View>
+
+          <Pressable
+            onPress={() => setExportVisible(true)}
+            disabled={isLoading}
+            style={({ pressed }) => [
+              styles.exportButton,
+              pressed && { opacity: 0.85 },
+              isLoading && { opacity: 0.5 },
+            ]}
+          >
+            <Download size={14} color={COLORS.white} />
+            <Text style={styles.exportButtonText}>
+              {t("statsExport.export", "Export")}
+            </Text>
+          </Pressable>
         </View>
 
         {isLoading ? (
@@ -215,6 +234,13 @@ export default function SupervisorStatsScreen() {
                 label={t("supervisor.workingNow", "Working Now")}
                 value={String(data.drivers.workingNow)}
               />
+
+              {(data.drivers.onBreakNow ?? 0) > 0 && (
+                <SummaryCard
+                  label={t("shifts.onBreak", "On Break")}
+                  value={String(data.drivers.onBreakNow)}
+                />
+              )}
             </View>
 
             <CustomFilterCard
@@ -264,6 +290,12 @@ export default function SupervisorStatsScreen() {
           </>
         ) : null}
       </ScrollView>
+
+      <StatsExportModal
+        visible={exportVisible}
+        drivers={drivers.filter((driver) => !driver.isSupervisorSelf) as Driver[]}
+        onClose={() => setExportVisible(false)}
+      />
 
       <DriverFilterModal
         visible={driverModalVisible}
@@ -732,6 +764,33 @@ function isValidDateString(value: string) {
 }
 
 const styles = StyleSheet.create({
+  headingRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+  },
+
+  headingText: {
+    flex: 1,
+  },
+
+  exportButton: {
+    height: 36,
+    marginTop: 2,
+    paddingHorizontal: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: 10,
+    backgroundColor: COLORS.primary,
+  },
+
+  exportButtonText: {
+    fontSize: 12,
+    fontWeight: "900",
+    color: COLORS.white,
+  },
+
   screen: {
     flex: 1,
     backgroundColor: COLORS.light,
