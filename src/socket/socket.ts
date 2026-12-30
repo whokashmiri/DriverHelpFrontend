@@ -17,6 +17,7 @@ import {
 } from "../services/appVersion";
 
 import { notifyUpdateRequired } from "../services/updateRequired";
+import type { IdleSettings } from "../types/location";
 
 const LOCATION_ACK_TIMEOUT_MS = 8000;
 
@@ -26,46 +27,31 @@ let connectingPromise: Promise<Socket> | null = null;
 
 export interface DriverLiveLocationPayload {
   latitude: number;
-
   longitude: number;
-
   accuracy?: number | null;
-
   speed?: number | null;
-
   heading?: number | null;
   recordedAt?: string;
 }
 
 export interface DriverLiveLocationUpdate {
   driverId: string;
-
   latitude: number;
-
   longitude: number;
-
   accuracy: number | null;
-
   speed: number | null;
-
   heading: number | null;
-
   recordedAt: string;
-
+  stationarySince?: string | null;
   shiftId: string | null;
-
   isWorking: boolean;
 }
 
 export interface LocationAcknowledgement {
   success: boolean;
-
   recordedAt?: string;
-
   accepted: boolean;
-
   locationId?: string;
-
   message?: string;
 }
 
@@ -86,15 +72,10 @@ function createSocket() {
      * live location.
      */
     transports: ["websocket"],
-
     reconnection: true,
-
     reconnectionAttempts: Infinity,
-
     reconnectionDelay: 1000,
-
     reconnectionDelayMax: 5000,
-
     timeout: 20000,
   });
 
@@ -117,11 +98,8 @@ function createSocket() {
     if (data?.code === "APP_UPDATE_REQUIRED") {
       notifyUpdateRequired({
         latestVersionCode: data.latestVersionCode ?? 0,
-
         minimumVersionCode: data.minimumVersionCode ?? 0,
-
         forceUpdate: true,
-
         storeUrl: data.storeUrl || PLAY_STORE_URL,
       });
 
@@ -194,14 +172,11 @@ export async function connectSocket() {
 
       const cleanup = () => {
         instance.off("connect", handleConnect);
-
         instance.off("connect_error", handleError);
       };
 
       instance.once("connect", handleConnect);
-
       instance.once("connect_error", handleError);
-
       instance.connect();
     });
   })();
@@ -222,13 +197,9 @@ export function disconnectSocket() {
   }
 
   socket.removeAllListeners();
-
   socket.io.removeAllListeners();
-
   socket.disconnect();
-
   socket = null;
-
   connectingPromise = null;
 }
 
@@ -443,5 +414,17 @@ export function onLocationRequest(
 
   return () => {
     instance.off("driver:location:request", callback);
+  };
+}
+
+export function onIdleSettingsUpdate(
+  callback: (settings: IdleSettings) => void,
+): () => void {
+  const instance = createSocket();
+
+  instance.on("supervisor:idle-settings:update", callback);
+
+  return () => {
+    instance.off("supervisor:idle-settings:update", callback);
   };
 }
