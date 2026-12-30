@@ -263,6 +263,17 @@
     "walking": "Walking",
     "accommodation": "Accommodation Location"
   },
+  "idle": {
+    "notMoving": "Not Moving",
+    "notMovingFor": "Not moving for {{duration}}",
+    "none": "All working drivers are moving.",
+    "settings": "Not Moving Settings",
+    "hint": "Show a working driver as not moving after staying within this distance for this long.",
+    "hours": "Hours",
+    "radius": "Distance (meters)",
+    "invalid": "Hours must be {{minHours}}–{{maxHours}} and distance {{minRadius}}–{{maxRadius}} meters.",
+    "saveFailed": "Unable to save settings"
+  },
   "location": {
     "latest": "Latest Location",
     "none": "No location available",

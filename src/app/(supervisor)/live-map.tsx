@@ -14,14 +14,22 @@ import { getMyDrivers } from "../../api/driverApi";
 import { router, useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Camera, Map, Marker } from "@maplibre/maplibre-react-native";
-import { Bike, Car, PersonStanding, Phone } from "lucide-react-native";
+import {
+  Bike,
+  Car,
+  PersonStanding,
+  Phone,
+  TimerOff,
+} from "lucide-react-native";
 import { AppScreen } from "../../components/AppScreen";
+import { IdleDriversModal } from "../../components/IdleDriversModal";
 import { getMyDriversLocations } from "../../api/locationApi";
 
 import {
   connectSocket,
   onDriverLocationUpdate,
   onDriverShiftUpdate,
+  onIdleSettingsUpdate,
   onSocketConnect,
 } from "../../socket/socket";
 
@@ -31,9 +39,15 @@ import { useAuth } from "../../hooks/useAuth";
 import type {
   DriverLiveLocationUpdate,
   DriverLocation,
+  IdleSettings,
 } from "../../types/location";
 
-import { getErrorMessage } from "../../utils";
+import {
+  DEFAULT_IDLE_SETTINGS,
+  formatIdle,
+  getErrorMessage,
+  getIdleMs,
+} from "../../utils";
 
 const COLORS = {
   black: "#0A090C",
@@ -110,6 +124,17 @@ export default function LiveMapScreen() {
   const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [idleSettings, setIdleSettings] = useState<IdleSettings>(
+    DEFAULT_IDLE_SETTINGS,
+  );
+  const [showIdleModal, setShowIdleModal] = useState(false);
+  const idleSettingsChangedAtRef = useRef(0);
+
+  const applyIdleSettings = useCallback((settings: IdleSettings) => {
+    idleSettingsChangedAtRef.current = Date.now();
+    setIdleSettings(settings);
+  }, []);
+
   const loadRequestRef = useRef(0);
   const locationsRef = useRef<DriverLocation[]>([]);
   const lastUnknownDriverRefreshRef = useRef(0);
@@ -129,6 +154,7 @@ export default function LiveMapScreen() {
 
   const loadLocations = useCallback(async () => {
     const request = ++loadRequestRef.current;
+    const requestStartedAt = Date.now();
 
     setError(null);
     setIsLoading(true);
@@ -148,6 +174,15 @@ export default function LiveMapScreen() {
       // 1. LOAD GPS LOCATIONS
       if (locationsResult.status === "fulfilled") {
         const serverLocations = locationsResult.value.locations ?? [];
+        const serverIdleSettings = locationsResult.value.idleSettings;
+
+        // Ignore a response requested before the settings were changed.
+        if (
+          serverIdleSettings &&
+          idleSettingsChangedAtRef.current <= requestStartedAt
+        ) {
+          setIdleSettings(serverIdleSettings);
+        }
 
         for (const location of serverLocations) {
           const timestamp = locationTime(location.recordedAt);
@@ -372,6 +407,7 @@ export default function LiveMapScreen() {
               speed: update.speed,
               heading: update.heading,
               recordedAt: update.recordedAt,
+              stationarySince: update.stationarySince,
             };
 
             return next;
@@ -398,10 +434,23 @@ export default function LiveMapScreen() {
           [update.driverId]: update.isWorking && update.isOnBreak === true,
         }));
 
+        // Shift or break changed: the next GPS point brings the new value.
+        setLocations((current) =>
+          current.map((item) =>
+            getDriverId(item) === update.driverId
+              ? { ...item, stationarySince: null }
+              : item,
+          ),
+        );
+
         // Newly working driver may not be on the map yet.
         if (update.isWorking) {
           refreshUnknownDriver();
         }
+      });
+
+      const removeIdleSettingsListener = onIdleSettingsUpdate((settings) => {
+        if (focused) applyIdleSettings(settings);
       });
 
       // Called on initial connection
@@ -433,9 +482,10 @@ export default function LiveMapScreen() {
         clearInterval(pollTimer);
         removeLocationListener();
         removeShiftListener();
+        removeIdleSettingsListener();
         removeConnectListener();
       };
-    }, [loadLocations]),
+    }, [loadLocations, applyIdleSettings]),
   );
 
   const validLocations = useMemo(() => {
@@ -474,6 +524,41 @@ export default function LiveMapScreen() {
           !(item.latitude === 0 && item.longitude === 0),
       );
   }, [locations]);
+
+  /*
+   * WORKING DRIVERS WHO ARE NOT MOVING (longest first)
+   */
+  const idleDrivers = useMemo(
+    () =>
+      validLocations
+        .flatMap((location) => {
+          const id = getDriverId(location);
+          const driver = getDriver(location);
+          const idleMs = getIdleMs(
+            location,
+            getDriverWorkingStatus(id, driver, liveWorkingStatus),
+            idleSettings,
+          );
+
+          return id && idleMs !== null
+            ? [
+                {
+                  id,
+                  idleMs,
+                  name: getDriverDisplayName(
+                    driver,
+                    t("drivers.driver", "Driver"),
+                  ),
+                  phone: driver?.phone ?? null,
+                  longitude: location.longitude,
+                  latitude: location.latitude,
+                },
+              ]
+            : [];
+        })
+        .sort((a, b) => b.idleMs - a.idleMs),
+    [validLocations, liveWorkingStatus, idleSettings, t],
+  );
 
   /*
    * MAP INITIAL CENTER
@@ -675,6 +760,7 @@ export default function LiveMapScreen() {
                   driver,
                   liveWorkingStatus,
                 );
+                const idle = idleDrivers.find((item) => item.id === driverId);
 
                 return (
                   <Marker
@@ -699,6 +785,7 @@ export default function LiveMapScreen() {
                           selected && styles.markerLabelSelected,
                           !isWorking && styles.markerLabelInactive,
                           isWorking && !fresh && styles.markerLabelStale,
+                          !!idle && styles.markerLabelIdle,
                         ]}
                       >
                         {/* PHOTO / AVATAR */}
@@ -747,6 +834,13 @@ export default function LiveMapScreen() {
                             isWorking={isWorking}
                             compact
                           />
+                          {!!idle && (
+                            <Text numberOfLines={1} style={styles.markerIdleText}>
+                              {t("idle.notMovingFor", {
+                                duration: formatIdle(idle.idleMs),
+                              })}
+                            </Text>
+                          )}
                         </View>
                       </View>
 
@@ -756,6 +850,7 @@ export default function LiveMapScreen() {
                           selected && styles.markerPointerSelected,
                           !isWorking && styles.markerPointerInactive,
                           isWorking && !fresh && styles.markerPointerStale,
+                          !!idle && styles.markerPointerIdle,
                         ]}
                       />
                     </View>
@@ -773,6 +868,31 @@ export default function LiveMapScreen() {
                 {validLocations.length} {t("location.onMap", "on map")}
               </Text>
             </View>
+
+            {/* NOT MOVING */}
+
+            <Pressable
+              onPress={() => setShowIdleModal(true)}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.idleButton,
+                idleDrivers.length > 0 && styles.idleButtonActive,
+                pressed && styles.buttonPressed,
+              ]}
+            >
+              <TimerOff
+                size={13}
+                color={idleDrivers.length > 0 ? COLORS.white : COLORS.primary}
+              />
+              <Text
+                style={[
+                  styles.idleButtonText,
+                  idleDrivers.length > 0 && styles.idleButtonTextActive,
+                ]}
+              >
+                {t("idle.notMoving")} ({idleDrivers.length})
+              </Text>
+            </Pressable>
 
             {/* SHOW ALL */}
 
@@ -829,6 +949,11 @@ export default function LiveMapScreen() {
                 isOnBreak={
                   liveBreakStatus[getDriverId(selectedLocation) ?? ""] === true
                 }
+                idleMs={
+                  idleDrivers.find(
+                    (item) => item.id === getDriverId(selectedLocation),
+                  )?.idleMs ?? null
+                }
                 now={now}
                 onClose={() => setSelectedDriverId(null)}
               />
@@ -840,6 +965,19 @@ export default function LiveMapScreen() {
               </Text>
             </View>
           </View>
+        )}
+
+        {showIdleModal && (
+          <IdleDriversModal
+            drivers={idleDrivers}
+            settings={idleSettings}
+            onSaved={applyIdleSettings}
+            onClose={() => setShowIdleModal(false)}
+            onSelect={(driver) => {
+              setShowIdleModal(false);
+              focusDriver(driver.id, driver.longitude, driver.latitude);
+            }}
+          />
         )}
       </View>
     </AppScreen>
@@ -853,6 +991,7 @@ function DriverLocationCard({
   location,
   isWorking,
   isOnBreak = false,
+  idleMs,
   now,
   onClose,
 }: {
@@ -860,6 +999,7 @@ function DriverLocationCard({
 
   isWorking: boolean;
   isOnBreak?: boolean;
+  idleMs: number | null;
   now: number;
 
   onClose: () => void;
@@ -964,6 +1104,12 @@ function DriverLocationCard({
             : "Last known location"}{" "}
         · {formatLocationAge(location.recordedAt, now)}
       </Text>
+
+      {idleMs !== null && (
+        <Text style={[styles.locationAge, styles.locationAgeStale]}>
+          {t("idle.notMovingFor", { duration: formatIdle(idleMs) })}
+        </Text>
+      )}
 
       <View style={styles.locationRow}>
         <View style={styles.locationMetric}>
@@ -1376,6 +1522,36 @@ const styles = StyleSheet.create({
     color: COLORS.white,
   },
 
+  idleButton: {
+    position: "absolute",
+    top: 46,
+    left: 10,
+    minHeight: 34,
+    paddingHorizontal: 11,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.white,
+  },
+
+  idleButtonActive: {
+    borderColor: COLORS.error,
+    backgroundColor: COLORS.error,
+  },
+
+  idleButtonText: {
+    fontSize: 10,
+    fontWeight: "800",
+    color: COLORS.primary,
+  },
+
+  idleButtonTextActive: {
+    color: COLORS.white,
+  },
+
   /*
    * MARKER
    */
@@ -1414,6 +1590,21 @@ const styles = StyleSheet.create({
 
   markerPointerStale: {
     borderTopColor: COLORS.warning,
+  },
+
+  markerLabelIdle: {
+    borderColor: COLORS.error,
+  },
+
+  markerPointerIdle: {
+    borderTopColor: COLORS.error,
+  },
+
+  markerIdleText: {
+    marginTop: 2,
+    fontSize: 8,
+    fontWeight: "900",
+    color: COLORS.error,
   },
 
   markerLabelInactive: {
