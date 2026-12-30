@@ -38,6 +38,8 @@ export interface DriverLocation {
   heading: number | null;
 
   recordedAt: string;
+  /** When the driver last moved; null while off shift or on a break. */
+  stationarySince?: string | null;
 
   createdAt?: string;
   updatedAt?: string;
@@ -70,6 +72,7 @@ export interface DriversLocationsResponse {
   success: boolean;
   count: number;
   locations: DriverLocation[];
+  idleSettings?: IdleSettings;
 }
 
 export interface DriverLocationResponse {
@@ -119,6 +122,7 @@ export interface DriverLiveLocationUpdate {
   heading: number | null;
 
   recordedAt: string;
+  stationarySince?: string | null;
 
   shiftId: string | null;
 
@@ -132,4 +136,15 @@ export interface LocationAcknowledgement {
   locationId?: string;
 
   message?: string;
+}
+
+/** Supervisor's "driver not moving" rule. */
+export interface IdleSettings {
+  hours: number;
+  radiusMeters: number;
+}
+
+export interface IdleSettingsResponse {
+  success: boolean;
+  idleSettings: IdleSettings;
 }
