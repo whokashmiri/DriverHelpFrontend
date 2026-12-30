@@ -2,6 +2,8 @@ import {
   type DriverLocationResponse,
   type DriverShiftLocationHistoryResponse,
   type DriversLocationsResponse,
+  type IdleSettings,
+  type IdleSettingsResponse,
   type LocationPayload,
   type MyLocationResponse,
   type UpdateMyLocationResponse,
@@ -42,6 +44,14 @@ export async function getDriverShiftLocationHistory(
 ) {
   const response = await api.get<DriverShiftLocationHistoryResponse>(
     `/locations/drivers/${driverId}/shifts/${shiftId}/history`,
+  );
+  return response.data;
+}
+
+export async function updateIdleSettings(settings: IdleSettings) {
+  const response = await api.patch<IdleSettingsResponse>(
+    "/locations/idle-settings",
+    settings,
   );
   return response.data;
 }
