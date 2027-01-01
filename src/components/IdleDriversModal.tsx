@@ -102,7 +102,12 @@ export function IdleDriversModal({
             <Text style={styles.title}>
               {t("idle.notMoving")} ({drivers.length})
             </Text>
-            <Pressable onPress={onClose} hitSlop={10}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("common.close", "Close")}
+              onPress={onClose}
+              hitSlop={12}
+            >
               <Text style={styles.close}>×</Text>
             </Pressable>
           </View>
@@ -199,20 +204,20 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   title: {
-    fontSize: 15,
-    fontWeight: "800",
+    fontSize: 16,
+    fontWeight: "700",
     color: "#07393C",
   },
   close: {
-    fontSize: 22,
+    fontSize: 24,
     color: "#667577",
   },
   list: {
-    maxHeight: 180,
+    maxHeight: 220,
     marginTop: 8,
   },
   row: {
-    minHeight: 44,
+    minHeight: 56,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -223,18 +228,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    fontSize: 12,
-    fontWeight: "800",
+    fontSize: 14,
+    fontWeight: "700",
     color: "#07393C",
   },
   muted: {
-    fontSize: 11,
+    fontSize: 13,
     color: "#667577",
   },
   duration: {
-    fontSize: 12,
-    fontWeight: "900",
+    fontSize: 14,
+    fontWeight: "700",
     color: "#B91C1C",
+    fontVariant: ["tabular-nums"],
   },
   settings: {
     marginTop: 12,
@@ -252,32 +258,32 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   input: {
-    height: 42,
+    height: 46,
     marginTop: 3,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: "#CAD4D4",
     backgroundColor: "#FFFFFF",
-    fontSize: 13,
+    fontSize: 15,
     color: "#0A090C",
   },
   error: {
     marginTop: 4,
-    fontSize: 11,
+    fontSize: 13,
     color: "#B91C1C",
   },
   save: {
-    height: 40,
+    height: 46,
     marginTop: 8,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 8,
+    borderRadius: 10,
     backgroundColor: "#07393C",
   },
   saveText: {
-    fontSize: 12,
-    fontWeight: "800",
+    fontSize: 14,
+    fontWeight: "700",
     color: "#FFFFFF",
   },
   pressed: {
