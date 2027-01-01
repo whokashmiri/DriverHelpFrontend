@@ -452,8 +452,8 @@ export default function SupervisorHomeScreen() {
       : selectedStat === "break"
         ? breakDrivers
         : selectedStat === "notStarted"
-        ? notWorkingDrivers
-        : allVisibleRows;
+          ? notWorkingDrivers
+          : allVisibleRows;
 
   const sectionTitle =
     selectedStat === "working"
@@ -556,12 +556,12 @@ export default function SupervisorHomeScreen() {
                                 "supervisor.noBreakDrivers",
                                 "No drivers are on break",
                               )
-                          : selectedStat === "notStarted"
-                            ? t(
-                                "supervisor.allDriversStarted",
-                                "All drivers are working",
-                              )
-                            : t("supervisor.noDrivers", "No drivers found")}
+                            : selectedStat === "notStarted"
+                              ? t(
+                                  "supervisor.allDriversStarted",
+                                  "All drivers are working",
+                                )
+                              : t("supervisor.noDrivers", "No drivers found")}
                       </Text>
                     </View>
                   ) : (

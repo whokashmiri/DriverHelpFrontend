@@ -835,7 +835,10 @@ export default function LiveMapScreen() {
                             compact
                           />
                           {!!idle && (
-                            <Text numberOfLines={1} style={styles.markerIdleText}>
+                            <Text
+                              numberOfLines={1}
+                              style={styles.markerIdleText}
+                            >
                               {t("idle.notMovingFor", {
                                 duration: formatIdle(idle.idleMs),
                               })}

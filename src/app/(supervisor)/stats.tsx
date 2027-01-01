@@ -293,7 +293,9 @@ export default function SupervisorStatsScreen() {
 
       <StatsExportModal
         visible={exportVisible}
-        drivers={drivers.filter((driver) => !driver.isSupervisorSelf) as Driver[]}
+        drivers={
+          drivers.filter((driver) => !driver.isSupervisorSelf) as Driver[]
+        }
         onClose={() => setExportVisible(false)}
       />
 
