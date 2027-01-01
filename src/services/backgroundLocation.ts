@@ -45,6 +45,9 @@ let trackingStopped = false;
 // True once this JS session started the service with current options.
 let configuredThisSession = false;
 
+// Changes on every start, so a late reply cannot stop a newer shift.
+let trackingSession = 0;
+
 /*
  * Validate GPS coordinates and timestamp.
  */
@@ -172,6 +175,7 @@ async function sendPendingLocations(): Promise<void> {
         continue;
       }
 
+      const session = trackingSession;
       const controller = new AbortController();
 
       const timeout = setTimeout(() => {
@@ -207,6 +211,17 @@ async function sendPendingLocations(): Promise<void> {
         if (!response.ok) {
           const responseText = await response.text();
 
+          // No active shift (ended, or closed by the server at midnight):
+          // stop the GPS service instead of being rejected on every update.
+          if (response.status === 403) {
+            if (session === trackingSession) {
+              console.log("[BackgroundLocation] Not allowed, stopping tracking");
+              await stopBackgroundLocationTracking();
+            }
+
+            break;
+          }
+
           console.warn("[BackgroundLocation] HTTP error:", {
             status: response.status,
             message: responseText.slice(0, 500),
@@ -223,8 +238,8 @@ async function sendPendingLocations(): Promise<void> {
             continue;
           }
 
-          // Authentication or permission failure
-          if (response.status === 401 || response.status === 403) {
+          // Authentication failure
+          if (response.status === 401) {
             pendingLocations.length = 0;
             break;
           }
@@ -438,6 +453,8 @@ export async function requestAlwaysLocationPermission(): Promise<boolean> {
  * START BACKGROUND TRACKING
  */
 export async function startBackgroundLocationTracking(): Promise<void> {
+  trackingSession += 1;
+
   const alreadyStarted = await Location.hasStartedLocationUpdatesAsync(
     BACKGROUND_LOCATION_TASK,
   );
